@@ -20,6 +20,7 @@ struct Site {
     email: String,
     url: String,
     linkedin: String,
+    github: String,
     tagline: String,
     kernwoorden: Vec<String>,
     profiel: String,
@@ -408,7 +409,7 @@ fn pagina(c: &Ctx, m: &Meta, inhoud: &str) -> String {
 <footer class="voet" data-scene="sterren">
   <div class="voet-in">
     <p><strong>{naam}</strong> · {titel_kort} · {woonplaats}</p>
-    <p><a href="mailto:{email}">{email}</a> · <a href="{linkedin}" rel="me">LinkedIn</a> · <a href="/blog/feed.xml">Atom-feed</a> · <a href="/cv/">Cv</a></p>
+    <p><a href="mailto:{email}">{email}</a> · <a href="{linkedin}" rel="me">LinkedIn</a> · <a href="{github}" rel="me">GitHub</a> · <a href="/blog/feed.xml">Atom-feed</a> · <a href="/cv/">Cv</a></p>
     <p class="klein">Statische HTML uit een eigen Rust-generator, effecten in WebGL2 en Rust/WebAssembly. Geen cookies, geen tracking. Druk <kbd>S</kbd> voor de showcase of <kbd>I</kbd> voor de inspector.</p>
   </div>
 </footer>
@@ -429,18 +430,20 @@ fn pagina(c: &Ctx, m: &Meta, inhoud: &str) -> String {
         woonplaats = esc(&s.woonplaats),
         email = esc(&s.email),
         linkedin = s.linkedin,
+        github = s.github,
     )
 }
 
 fn persoon_jsonld(s: &Site) -> String {
     format!(
-        r#"{{"@context":"https://schema.org","@type":"Person","@id":"{url}/#patrick","name":{naam},"jobTitle":{titel},"description":{tagline},"email":"mailto:{email}","url":"{url}/","address":{{"@type":"PostalAddress","addressLocality":"Sneek","addressCountry":"NL"}},"alumniOf":[{{"@type":"CollegeOrUniversity","name":"Hogeschool van Amsterdam"}},{{"@type":"EducationalOrganization","name":"Nova College"}}],"knowsAbout":["Systeemarchitectuur","Embedded systems","Rust","WebAssembly","Requirements engineering","Netwerken","MQTT","Zenoh","RabbitMQ","LoRa","Bluetooth Low Energy","Digitale signaalverwerking"],"knowsLanguage":["nl","en"],"sameAs":["{linkedin}"]}}"#,
+        r#"{{"@context":"https://schema.org","@type":"Person","@id":"{url}/#patrick","name":{naam},"jobTitle":{titel},"description":{tagline},"email":"mailto:{email}","url":"{url}/","address":{{"@type":"PostalAddress","addressLocality":"Sneek","addressCountry":"NL"}},"alumniOf":[{{"@type":"CollegeOrUniversity","name":"Hogeschool van Amsterdam"}},{{"@type":"EducationalOrganization","name":"Nova College"}}],"knowsAbout":["Systeemarchitectuur","Embedded systems","Rust","WebAssembly","Requirements engineering","Netwerken","MQTT","Zenoh","RabbitMQ","LoRa","Bluetooth Low Energy","Digitale signaalverwerking"],"knowsLanguage":["nl","en"],"sameAs":["{linkedin}","{github}"]}}"#,
         url = s.url,
         naam = json(&s.naam),
         titel = json(&format!("{} | {}", s.titel, s.ondertitel)),
         tagline = json(&s.tagline),
         email = s.email,
         linkedin = s.linkedin,
+        github = s.github,
     )
 }
 
@@ -541,7 +544,7 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
   <p class="hero-titel">{titel} <span>| {ondertitel}</span></p>
   <p class="hero-tag">{tagline}</p>
   {kern}
-  <p class="cta"><a class="knop primair" href="/cv/">Bekijk mijn cv</a> <a class="knop" href="mailto:{email}">Mail mij</a> <a class="knop" href="{linkedin}" rel="me">LinkedIn</a> <a class="knop" href="/projecten/">Projecten</a></p>
+  <p class="cta"><a class="knop primair" href="/cv/">Bekijk mijn cv</a> <a class="knop" href="mailto:{email}">Mail mij</a> <a class="knop" href="{linkedin}" rel="me">LinkedIn</a> <a class="knop" href="{github}" rel="me">GitHub</a> <a class="knop" href="/projecten/">Projecten</a></p>
   <p class="meta nu">Nu: {rol} bij {org}</p>
 </section>
 
@@ -584,7 +587,7 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
     <h2 id="contact">Contact</h2>
     <p>Op zoek naar iemand die het geheel overziet en het daarna ook bouwt? Ik hoor graag van je.</p>
     <p class="groot"><a href="mailto:{email}">{email}</a></p>
-    <p><a class="knop" href="{linkedin}" rel="me">LinkedIn: in/phendriks</a></p>
+    <p class="cta"><a class="knop" href="{linkedin}" rel="me">LinkedIn: in/phendriks</a> <a class="knop" href="{github}" rel="me">GitHub: phendriksnl</a></p>
     <p class="meta">{woonplaats}</p>
   </div>
 </section>"##,
@@ -602,6 +605,7 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
         bijdrage = esc(&cv.publicatie.bijdrage),
         posts = postlijst(posts, 3),
         linkedin = s.linkedin,
+        github = s.github,
     );
     pagina(
         c,
@@ -694,7 +698,7 @@ fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
   <h1>{naam}</h1>
   <p class="hero-titel">{titel} <span>| {ondertitel}</span></p>
   <p>{tagline}</p>
-  <p class="meta"><a href="mailto:{email}">{email}</a> · {woonplaats} · <a href="{url}/">hendriks.pm</a> · <a href="{linkedin}" rel="me">linkedin.com/in/phendriks</a></p>
+  <p class="meta"><a href="mailto:{email}">{email}</a> · {woonplaats} · <a href="{url}/">hendriks.pm</a> · <a href="{linkedin}" rel="me">linkedin.com/in/phendriks</a> · <a href="{github}" rel="me">github.com/phendriksnl</a></p>
   <p class="cv-acties" hidden><button type="button" class="knop" data-actie="print">Opslaan als pdf / printen</button></p>
 </header>
 
@@ -743,6 +747,7 @@ fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
         vrij = li(&cv.nevenactiviteiten.vrijwilligerswerk),
         interesses = chips(&cv.nevenactiviteiten.interesses),
         linkedin = s.linkedin,
+        github = s.github,
     );
     pagina(
         c,
