@@ -1,0 +1,44 @@
+naam = "Patrick Hendriks"
+titel = "Systems Engineer & Systeemarchitect"
+ondertitel = "Embedded, Infrastructuur & Software"
+woonplaats = "Sneek, Nederland"
+email = "patrick@hendriks.pm"
+url = "https://hendriks.pm"
+tagline = "Analytisch scherpe systems engineer en systeemarchitect op het snijvlak van hardware, infrastructuur en software. Van embedded RF- en IoT-hardware tot bedrijfskritische back-ends en gedistribueerde netwerken."
+kernwoorden = ["Dromer-denker-doener", "Autodidactisch sterk", "Professioneel eigenwijs", "Oplossingsgericht"]
+profiel = """
+Analytisch scherpe systems engineer en systeemarchitect met een brede technische basis op het snijvlak van hardware, infrastructuur en software. Autodidactisch sterk in het snel doorgronden van nieuwe techniek en onderlinge samenhang: ik overzie eerst het geheel voordat ik ontwerp of bouw, en schuw daarbij een gezonde dosis professionele eigenwijsheid niet.
+
+Mijn ervaring omvat het ontwerpen, integreren en langdurig beheersbaar houden van bedrijfskritische omgevingen: van het architectuurontwerp van het ALICE Bookkeeping-systeem (Jiskefet) voor CERN en zorgnetwerk-infrastructuur bij Arkin GGZ tot event-driven Raspberry Pi/MQTT-systemen en embedded RF-hardware. Daarbij blijf ik nuchter en oplossingsgericht in veranderende omgevingen en sla ik moeiteloos de brug tussen diepe techniek, stakeholders en ontwikkelteams.
+"""
+
+[[domein]]
+id = "architectuur"
+naam = "Architectuur & Systems"
+scene = "netwerk"
+tekst = "Systeemarchitectuur, requirements (IEEE 830), API-ontwerp en software die tien jaar mee moet."
+
+[[domein]]
+id = "embedded"
+naam = "Embedded & RF"
+scene = "waterval"
+tekst = "Embedded C op ARM, BLE, LoRa en FLEX: van radiosignaal tot bruikbare data."
+
+[[domein]]
+id = "infra"
+naam = "Infrastructuur & Netwerken"
+scene = "raster"
+tekst = "Telecom, zorgnetwerken, Linux en reproduceerbaar beheer van eigen multi-site infrastructuur."
+
+[[domein]]
+id = "onderwijs"
+naam = "Onderwijs & Leiderschap"
+scene = "golven"
+tekst = "Docent, projectcoördinator en coach van (internationale) teams die echte vraagstukken oplossen."
+
+[[domein]]
+id = "software"
+naam = "Software & Web"
+scene = "sterren"
+tekst = "Rust, WebAssembly, TypeScript en de rest van de gereedschapskist."
+pijler = false

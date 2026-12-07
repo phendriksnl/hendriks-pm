@@ -1,0 +1,1203 @@
+//! Bouwt hendriks.pm: leest `inhoud/` (TOML + Markdown) en `web/`, schrijft een statische site naar `dist/`.
+//! Alle inhoud staat als gewone, semantische HTML in de pagina's; JavaScript voegt alleen effecten en
+//! interactie toe. Gebruik: `cargo run -p bouw --release` (of `./bouw.sh`, dat ook de WASM bouwt).
+
+use pulldown_cmark::{CowStr, Event, HeadingLevel, Options, Parser, Tag, TagEnd, html};
+use serde::Deserialize;
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+// ───────────────────────── inhoud ─────────────────────────
+
+#[derive(Deserialize)]
+struct Site {
+    naam: String,
+    titel: String,
+    ondertitel: String,
+    woonplaats: String,
+    email: String,
+    url: String,
+    tagline: String,
+    kernwoorden: Vec<String>,
+    profiel: String,
+    domein: Vec<Domein>,
+}
+
+#[derive(Deserialize, Clone)]
+struct Domein {
+    id: String,
+    naam: String,
+    scene: String,
+    tekst: String,
+    #[serde(default = "waar")]
+    pijler: bool,
+}
+fn waar() -> bool {
+    true
+}
+
+#[derive(Deserialize)]
+struct Cv {
+    kwalificaties: Vec<String>,
+    werk: Vec<Werk>,
+    opleiding: Vec<Opleiding>,
+    vaardigheid: Vec<Vaardigheid>,
+    nevenactiviteiten: Neven,
+    publicatie: Publicatie,
+}
+
+#[derive(Deserialize)]
+struct Werk {
+    rol: String,
+    organisatie: String,
+    plaats: String,
+    van: Option<String>,
+    tot: Option<String>,
+    periode: Option<String>,
+    domeinen: Vec<String>,
+    tags: Vec<String>,
+    tekst: String,
+    #[serde(default)]
+    punten: Vec<String>,
+    project: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Opleiding {
+    naam: String,
+    instelling: String,
+    periode: String,
+    tekst: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Vaardigheid {
+    domein: String,
+    naam: Option<String>,
+    items: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct Neven {
+    vrijwilligerswerk: Vec<String>,
+    interesses: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct Publicatie {
+    titel: String,
+    auteurs: Vec<String>,
+    tijdschrift: String,
+    deel: String,
+    artikel: String,
+    jaar: String,
+    conferentie: String,
+    doi: String,
+    bijdrage: String,
+}
+
+#[derive(Deserialize)]
+struct ProjectKop {
+    titel: String,
+    kort: String,
+    status: String,
+    url: Option<String>,
+    afbeelding: Option<String>,
+    rol: Option<String>,
+    stack: Vec<String>,
+    domeinen: Vec<String>,
+    scene: String,
+}
+
+struct Project {
+    slug: String,
+    kop: ProjectKop,
+    html: String,
+}
+
+#[derive(Deserialize)]
+struct PostKop {
+    titel: String,
+    datum: String,
+    samenvatting: String,
+    #[serde(default)]
+    tags: Vec<String>,
+    #[serde(default = "sterren")]
+    scene: String,
+}
+fn sterren() -> String {
+    "sterren".into()
+}
+
+struct Post {
+    slug: String,
+    kop: PostKop,
+    html: String,
+    leestijd: usize,
+}
+
+// ───────────────────────── hulpjes ─────────────────────────
+
+fn esc(s: &str) -> String {
+    let mut o = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '&' => o.push_str("&amp;"),
+            '<' => o.push_str("&lt;"),
+            '>' => o.push_str("&gt;"),
+            '"' => o.push_str("&quot;"),
+            '\'' => o.push_str("&#39;"),
+            _ => o.push(c),
+        }
+    }
+    o
+}
+
+fn json(s: &str) -> String {
+    let mut o = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => o.push_str("\\\""),
+            '\\' => o.push_str("\\\\"),
+            '\n' => o.push_str("\\n"),
+            '<' => o.push_str("\\u003c"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(o, "\\u{:04x}", c as u32);
+            }
+            c => o.push(c),
+        }
+    }
+    o.push('"');
+    o
+}
+
+fn json_lijst(v: &[String]) -> String {
+    format!("[{}]", v.iter().map(|s| json(s)).collect::<Vec<_>>().join(","))
+}
+
+fn slugify(s: &str) -> String {
+    let mut o = String::new();
+    for c in s.to_lowercase().chars() {
+        let c = match c {
+            'à' | 'á' | 'ä' | 'â' => 'a',
+            'è' | 'é' | 'ë' | 'ê' => 'e',
+            'ï' | 'í' | 'î' => 'i',
+            'ö' | 'ó' | 'ô' => 'o',
+            'ü' | 'ú' | 'û' => 'u',
+            c => c,
+        };
+        if c.is_ascii_alphanumeric() {
+            o.push(c);
+        } else if !o.ends_with('-') && !o.is_empty() {
+            o.push('-');
+        }
+    }
+    o.trim_end_matches('-').to_string()
+}
+
+const MAANDEN: [&str; 12] = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const MAANDEN_LANG: [&str; 12] = [
+    "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december",
+];
+
+fn maand(s: &str) -> String {
+    // "2023-07" → "jul 2023"; "2014" → "2014"
+    match s.split_once('-') {
+        Some((j, m)) => format!("{} {}", MAANDEN[m.parse::<usize>().unwrap_or(1).clamp(1, 12) - 1], j),
+        None => s.to_string(),
+    }
+}
+
+fn datum_lang(s: &str) -> String {
+    let d: Vec<&str> = s.split('-').collect();
+    if d.len() == 3 {
+        let m = d[1].parse::<usize>().unwrap_or(1).clamp(1, 12);
+        format!("{} {} {}", d[2].trim_start_matches('0'), MAANDEN_LANG[m - 1], d[0])
+    } else {
+        s.to_string()
+    }
+}
+
+fn periode(w: &Werk) -> String {
+    if let Some(p) = &w.periode {
+        return p.clone();
+    }
+    let van = w.van.as_deref().map(maand).unwrap_or_default();
+    let tot = w.tot.as_deref().map(maand).unwrap_or_else(|| "heden".into());
+    format!("{van} – {tot}")
+}
+
+/// FNV-1a, voor cache-busting van CSS/JS (`?v=…`).
+fn hash(data: &[u8]) -> String {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for b in data {
+        h ^= *b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    format!("{:08x}", h as u32)
+}
+
+// ───────────────────────── markdown ─────────────────────────
+
+/// Markdown → HTML. Formules worden MathML (geen JavaScript nodig), koppen krijgen een id.
+fn markdown(src: &str) -> String {
+    let mut opties = Options::empty();
+    opties.insert(Options::ENABLE_TABLES);
+    opties.insert(Options::ENABLE_FOOTNOTES);
+    opties.insert(Options::ENABLE_STRIKETHROUGH);
+    opties.insert(Options::ENABLE_MATH);
+    opties.insert(Options::ENABLE_HEADING_ATTRIBUTES);
+    let mut events: Vec<Event> = Vec::new();
+    let mut in_kop: Option<(HeadingLevel, usize)> = None;
+    let mut koptekst = String::new();
+    for ev in Parser::new_ext(src, opties) {
+        match ev {
+            Event::InlineMath(m) => events.push(Event::InlineHtml(CowStr::from(mathml(&m, false)))),
+            Event::DisplayMath(m) => events.push(Event::Html(CowStr::from(mathml(&m, true)))),
+            Event::Start(Tag::Heading { level, .. }) => {
+                in_kop = Some((level, events.len()));
+                koptekst.clear();
+                events.push(ev);
+            }
+            Event::Text(ref t) if in_kop.is_some() => {
+                koptekst.push_str(t);
+                events.push(ev);
+            }
+            Event::End(TagEnd::Heading(_)) => {
+                if let Some((level, i)) = in_kop.take() {
+                    events[i] = Event::Start(Tag::Heading {
+                        level,
+                        id: Some(CowStr::from(slugify(&koptekst))),
+                        classes: vec![],
+                        attrs: vec![],
+                    });
+                }
+                events.push(ev);
+            }
+            e => events.push(e),
+        }
+    }
+    let mut out = String::new();
+    html::push_html(&mut out, events.into_iter());
+    out
+}
+
+fn mathml(tex: &str, blok: bool) -> String {
+    let stijl = if blok { latex2mathml::DisplayStyle::Block } else { latex2mathml::DisplayStyle::Inline };
+    latex2mathml::latex_to_mathml(tex, stijl).unwrap_or_else(|_| format!("<code>{}</code>", esc(tex)))
+}
+
+/// Eén regel Markdown zonder omringende <p>.
+fn md_inline(src: &str) -> String {
+    let h = markdown(src);
+    h.trim().trim_start_matches("<p>").trim_end_matches("</p>").to_string()
+}
+
+fn lees_frontmatter<T: for<'de> Deserialize<'de>>(pad: &Path) -> (T, String) {
+    let src = fs::read_to_string(pad).unwrap_or_else(|e| panic!("{}: {e}", pad.display()));
+    let rest = src.strip_prefix("+++\n").unwrap_or_else(|| panic!("{}: begint niet met +++", pad.display()));
+    let (kop, body) = rest.split_once("\n+++\n").unwrap_or_else(|| panic!("{}: geen afsluitende +++", pad.display()));
+    let kop: T = toml::from_str(kop).unwrap_or_else(|e| panic!("{}: {e}", pad.display()));
+    (kop, body.to_string())
+}
+
+fn md_bestanden(map: &Path) -> Vec<PathBuf> {
+    let mut v: Vec<PathBuf> = fs::read_dir(map)
+        .map(|r| r.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "md")).collect())
+        .unwrap_or_default();
+    v.sort();
+    v
+}
+
+fn slug_van(pad: &Path) -> String {
+    let stam = pad.file_stem().unwrap().to_string_lossy();
+    // "01-p2000" → "p2000", "2026-12-08-over-deze-site" → "over-deze-site"
+    let delen: Vec<&str> = stam.split('-').collect();
+    let mut i = 0;
+    while i < delen.len() - 1 && delen[i].chars().all(|c| c.is_ascii_digit()) {
+        i += 1;
+    }
+    delen[i..].join("-")
+}
+
+// ───────────────────────── opmaak ─────────────────────────
+
+struct Ctx<'a> {
+    site: &'a Site,
+    versies: BTreeMap<String, String>,
+    domeinen: BTreeMap<String, Domein>,
+}
+
+impl Ctx<'_> {
+    fn asset(&self, pad: &str) -> String {
+        match self.versies.get(pad) {
+            Some(v) => format!("/{pad}?v={v}"),
+            None => format!("/{pad}"),
+        }
+    }
+    fn domein_naam(&self, id: &str) -> String {
+        self.domeinen.get(id).map(|d| d.naam.clone()).unwrap_or_else(|| id.to_string())
+    }
+}
+
+struct Meta<'a> {
+    pad: &'a str, // "/cv/"
+    titel: String,
+    beschrijving: String,
+    scene: &'a str,
+    soort: &'a str, // og:type
+    jsonld: Vec<String>,
+    extra_js: &'a [&'a str],
+}
+
+const NAV: [(&str, &str); 5] =
+    [("/cv/", "Cv"), ("/projecten/", "Projecten"), ("/publicaties/", "Publicaties"), ("/blog/", "Blog"), ("/lab/", "Lab")];
+
+fn pagina(c: &Ctx, m: &Meta, inhoud: &str) -> String {
+    let s = c.site;
+    let canoniek = format!("{}{}", s.url, m.pad);
+    let mut nav = String::new();
+    for (href, naam) in NAV {
+        let huidig = if m.pad.starts_with(href) { " aria-current=\"page\"" } else { "" };
+        let _ = write!(nav, "<li><a href=\"{href}\"{huidig}>{naam}</a></li>");
+    }
+    let mut ld = vec![persoon_jsonld(s)];
+    ld.extend(m.jsonld.iter().cloned());
+    let jsonld = ld.iter().map(|j| format!("<script type=\"application/ld+json\">{j}</script>")).collect::<String>();
+    let extra = m.extra_js.iter().map(|j| format!("<script type=\"module\" src=\"{}\"></script>", c.asset(j))).collect::<String>();
+    format!(
+        r##"<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{titel}</title>
+<meta name="description" content="{beschrijving}">
+<meta name="author" content="{naam}">
+<link rel="canonical" href="{canoniek}">
+<meta property="og:type" content="{soort}">
+<meta property="og:title" content="{titel}">
+<meta property="og:description" content="{beschrijving}">
+<meta property="og:url" content="{canoniek}">
+<meta property="og:image" content="{url}/img/og.png">
+<meta property="og:locale" content="nl_NL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090c">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Engineering notes van {naam}" href="/blog/feed.xml">
+<link rel="stylesheet" href="{css}">
+{jsonld}
+</head>
+<body data-scene="{scene}">
+<a class="skip" href="#inhoud">Naar de inhoud</a>
+<canvas id="effect" aria-hidden="true"></canvas>
+<header class="kop">
+  <a class="merk" href="/" aria-label="{naam}, home"><span class="merk-ph">PH</span><span class="merk-naam">{naam}</span></a>
+  <nav aria-label="Hoofdmenu"><ul>{nav}</ul></nav>
+  <div class="knoppen" hidden>
+    <button type="button" data-actie="showcase" title="Showcase-modus (S)"><span>Showcase</span><kbd>S</kbd></button>
+    <button type="button" data-actie="inspector" title="System Inspector (I)"><span>Inspector</span><kbd>I</kbd></button>
+  </div>
+</header>
+<main id="inhoud">
+{inhoud}
+</main>
+<footer class="voet" data-scene="sterren">
+  <div class="voet-in">
+    <p><strong>{naam}</strong> · {titel_kort} · {woonplaats}</p>
+    <p><a href="mailto:{email}">{email}</a> · <a href="/blog/feed.xml">Atom-feed</a> · <a href="/cv/">Cv</a></p>
+    <p class="klein">Statische HTML uit een eigen Rust-generator, effecten in WebGL2 en Rust/WebAssembly. Geen cookies, geen tracking. Druk <kbd>S</kbd> voor de showcase of <kbd>I</kbd> voor de inspector.</p>
+  </div>
+</footer>
+<script type="module" src="{app}"></script>
+{extra}
+</body>
+</html>
+"##,
+        titel = esc(&m.titel),
+        beschrijving = esc(&m.beschrijving),
+        naam = esc(&s.naam),
+        url = s.url,
+        soort = m.soort,
+        css = c.asset("css/site.css"),
+        app = c.asset("js/app.js"),
+        scene = m.scene,
+        titel_kort = esc(&s.titel),
+        woonplaats = esc(&s.woonplaats),
+        email = esc(&s.email),
+    )
+}
+
+fn persoon_jsonld(s: &Site) -> String {
+    format!(
+        r#"{{"@context":"https://schema.org","@type":"Person","@id":"{url}/#patrick","name":{naam},"jobTitle":{titel},"description":{tagline},"email":"mailto:{email}","url":"{url}/","address":{{"@type":"PostalAddress","addressLocality":"Sneek","addressCountry":"NL"}},"alumniOf":[{{"@type":"CollegeOrUniversity","name":"Hogeschool van Amsterdam"}},{{"@type":"EducationalOrganization","name":"Nova College"}}],"knowsAbout":["Systeemarchitectuur","Embedded systems","Rust","WebAssembly","Requirements engineering","Netwerken","MQTT","Zenoh","RabbitMQ","LoRa","Bluetooth Low Energy","Digitale signaalverwerking"],"knowsLanguage":["nl","en"]}}"#,
+        url = s.url,
+        naam = json(&s.naam),
+        titel = json(&format!("{} | {}", s.titel, s.ondertitel)),
+        tagline = json(&s.tagline),
+        email = s.email,
+    )
+}
+
+fn chips(tags: &[String]) -> String {
+    let mut o = String::from("<ul class=\"chips\">");
+    for t in tags {
+        let _ = write!(o, "<li>{}</li>", esc(t));
+    }
+    o.push_str("</ul>");
+    o
+}
+
+fn projectkaart(c: &Ctx, p: &Project) -> String {
+    let beeld = p
+        .kop
+        .afbeelding
+        .as_ref()
+        .map(|a| format!("<img src=\"/img/{a}\" alt=\"Schermafbeelding van {}\" loading=\"lazy\" width=\"640\" height=\"360\">", esc(&p.kop.titel)))
+        .unwrap_or_else(|| {
+            let regels: String = p.kop.stack.iter().take(5).map(|s| format!("<span>{}</span>", esc(s))).collect();
+            format!("<div class=\"kaart-schema\" aria-hidden=\"true\">{regels}</div>")
+        });
+    let domeinen = p.kop.domeinen.iter().map(|d| c.domein_naam(d)).collect::<Vec<_>>().join(" · ");
+    format!(
+        r#"<article class="kaart project" data-scene="{scene}">
+  {beeld}
+  <div class="kaart-in">
+    <p class="meta">{domeinen}</p>
+    <h3><a href="/projecten/{slug}/">{titel}</a></h3>
+    <p>{kort}</p>
+    <p class="meta status">{status}</p>
+  </div>
+</article>"#,
+        scene = p.kop.scene,
+        slug = p.slug,
+        titel = esc(&p.kop.titel),
+        kort = esc(&p.kop.kort),
+        status = esc(&p.kop.status),
+    )
+}
+
+fn citatie(p: &Publicatie) -> String {
+    format!(
+        "{} ({}). <cite>{}</cite>. {}, {}, {}. {}.",
+        esc(&p.auteurs.join(", ")),
+        p.jaar,
+        esc(&p.titel),
+        esc(&p.tijdschrift),
+        p.deel,
+        p.artikel,
+        esc(&p.conferentie)
+    )
+}
+
+fn postlijst(posts: &[Post], max: usize) -> String {
+    if posts.is_empty() {
+        return "<p>Binnenkort de eerste notities.</p>".into();
+    }
+    let mut o = String::from("<ol class=\"posts\">");
+    for p in posts.iter().take(max) {
+        let _ = write!(
+            o,
+            r#"<li><article><p class="meta"><time datetime="{d}">{dl}</time> · {lt} min lezen</p><h3><a href="/blog/{slug}/">{t}</a></h3><p>{s}</p></article></li>"#,
+            d = p.kop.datum,
+            dl = datum_lang(&p.kop.datum),
+            lt = p.leestijd,
+            slug = p.slug,
+            t = esc(&p.kop.titel),
+            s = esc(&p.kop.samenvatting)
+        );
+    }
+    o.push_str("</ol>");
+    o
+}
+
+// ───────────────────────── pagina's ─────────────────────────
+
+fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
+    let s = c.site;
+    let profiel: String = s.profiel.trim().split("\n\n").map(|p| format!("<p>{}</p>", esc(p.trim()))).collect();
+    let mut pijlers = String::new();
+    for d in s.domein.iter().filter(|d| d.pijler) {
+        let _ = write!(
+            pijlers,
+            r#"<li class="pijler" data-scene="{sc}"><a href="/cv/?domein={id}"><h3>{n}</h3><p>{t}</p><span class="meta">Bekijk in het cv →</span></a></li>"#,
+            sc = d.scene,
+            id = d.id,
+            n = esc(&d.naam),
+            t = esc(&d.tekst)
+        );
+    }
+    let uitgelicht: String = projecten.iter().take(4).map(|p| projectkaart(c, p)).collect();
+    let huidig = &cv.werk[0];
+    let inhoud = format!(
+        r##"<section class="hero" data-scene="raster" aria-labelledby="hero-titel">
+  <p class="meta hero-meta"><span class="led"></span> Open voor een nieuwe uitdaging in Friesland en omstreken · {woonplaats}</p>
+  <h1 id="hero-titel">{naam}</h1>
+  <p class="hero-titel">{titel} <span>| {ondertitel}</span></p>
+  <p class="hero-tag">{tagline}</p>
+  {kern}
+  <p class="cta"><a class="knop primair" href="/cv/">Bekijk mijn cv</a> <a class="knop" href="mailto:{email}">Mail mij</a> <a class="knop" href="/projecten/">Projecten</a></p>
+  <p class="meta nu">Nu: {rol} bij {org}</p>
+</section>
+
+<section class="blok" data-scene="netwerk" aria-labelledby="profiel">
+  <div class="paneel">
+    <h2 id="profiel">Profiel</h2>
+    {profiel}
+  </div>
+</section>
+
+<section class="blok" data-scene="netwerk" aria-labelledby="pijlers">
+  <h2 id="pijlers" class="paneel-titel">Waar ik sterk in ben</h2>
+  <ul class="pijlers">{pijlers}</ul>
+</section>
+
+<section class="blok" data-scene="waterval" aria-labelledby="projecten">
+  <h2 id="projecten" class="paneel-titel">Uitgelichte projecten</h2>
+  <div class="raster-kaarten">{uitgelicht}</div>
+  <p class="meer"><a href="/projecten/">Alle projecten →</a></p>
+</section>
+
+<section class="blok" data-scene="golven" aria-labelledby="publicatie">
+  <div class="paneel">
+    <h2 id="publicatie">Publicatie</h2>
+    <p class="citatie">{citatie} <a href="https://doi.org/{doi}">doi:{doi}</a></p>
+    <p>{bijdrage}</p>
+  </div>
+</section>
+
+<section class="blok" data-scene="sterren" aria-labelledby="notities">
+  <div class="paneel">
+    <h2 id="notities">Engineering notes</h2>
+    {posts}
+    <p class="meer"><a href="/blog/">Alle notities →</a></p>
+  </div>
+</section>
+
+<section class="blok" data-scene="sterren" aria-labelledby="contact" id="contact-blok">
+  <div class="paneel contact">
+    <h2 id="contact">Contact</h2>
+    <p>Op zoek naar iemand die het geheel overziet en het daarna ook bouwt? Ik hoor graag van je.</p>
+    <p class="groot"><a href="mailto:{email}">{email}</a></p>
+    <p class="meta">{woonplaats}</p>
+  </div>
+</section>"##,
+        woonplaats = esc(&s.woonplaats),
+        naam = esc(&s.naam),
+        titel = esc(&s.titel),
+        ondertitel = esc(&s.ondertitel),
+        tagline = esc(&s.tagline),
+        kern = chips(&s.kernwoorden),
+        email = esc(&s.email),
+        rol = esc(&huidig.rol),
+        org = esc(&huidig.organisatie),
+        citatie = citatie(&cv.publicatie),
+        doi = cv.publicatie.doi,
+        bijdrage = esc(&cv.publicatie.bijdrage),
+        posts = postlijst(posts, 3),
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: "/",
+            titel: format!("{} | {}", s.naam, s.titel),
+            beschrijving: s.tagline.clone(),
+            scene: "raster",
+            soort: "profile",
+            jsonld: vec![format!(
+                r#"{{"@context":"https://schema.org","@type":"WebSite","name":{},"url":"{}/","inLanguage":"nl"}}"#,
+                json(&s.naam),
+                s.url
+            )],
+            extra_js: &[],
+        },
+        &inhoud,
+    )
+}
+
+fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
+    let s = c.site;
+    let mut filters = String::from(r#"<button type="button" class="filter" data-domein="" aria-pressed="true">Alles</button>"#);
+    for d in s.domein.iter().filter(|d| d.pijler) {
+        let _ = write!(filters, r#"<button type="button" class="filter" data-domein="{}" aria-pressed="false">{}</button>"#, d.id, esc(&d.naam));
+    }
+    let mut werk = String::new();
+    for w in &cv.werk {
+        let tijd = match (&w.van, &w.tot) {
+            (Some(v), _) => format!("<time datetime=\"{v}\">{}</time>", esc(&periode(w))),
+            _ => esc(&periode(w)),
+        };
+        let punten = if w.punten.is_empty() {
+            String::new()
+        } else {
+            format!("<ul class=\"punten\">{}</ul>", w.punten.iter().map(|p| format!("<li>{}</li>", md_inline(p))).collect::<String>())
+        };
+        let project = w
+            .project
+            .as_ref()
+            .map(|p| format!("<p class=\"meta\"><a href=\"/projecten/{p}/\">Lees meer over dit project →</a></p>"))
+            .unwrap_or_default();
+        let domeinen = w.domeinen.iter().map(|d| c.domein_naam(d)).collect::<Vec<_>>().join(" · ");
+        let _ = write!(
+            werk,
+            r#"<li class="item" data-domeinen="{dom}" data-scene="{sc}">
+  <div class="item-tijd meta">{tijd}</div>
+  <div class="item-in">
+    <h3>{rol}</h3>
+    <p class="org">{org} · {plaats}</p>
+    <p>{tekst}</p>{punten}
+    {chips}
+    <p class="meta domeinen">{domeinen}</p>{project}
+  </div>
+</li>"#,
+            dom = w.domeinen.join(" "),
+            sc = c.domeinen.get(&w.domeinen[0]).map(|d| d.scene.as_str()).unwrap_or("raster"),
+            rol = esc(&w.rol),
+            org = esc(&w.organisatie),
+            plaats = esc(&w.plaats),
+            tekst = esc(&w.tekst),
+            chips = chips(&w.tags),
+        );
+    }
+    let mut opleiding = String::new();
+    for o in &cv.opleiding {
+        let _ = write!(
+            opleiding,
+            "<li><h3>{}</h3><p class=\"org\">{} · <span class=\"meta\">{}</span></p>{}</li>",
+            esc(&o.naam),
+            esc(&o.instelling),
+            esc(&o.periode),
+            o.tekst.as_ref().map(|t| format!("<p>{}</p>", esc(t))).unwrap_or_default()
+        );
+    }
+    let mut vaardig = String::new();
+    for v in &cv.vaardigheid {
+        let naam = v.naam.clone().unwrap_or_else(|| c.domein_naam(&v.domein));
+        let _ = write!(
+            vaardig,
+            "<div class=\"vaardig\"><h3>{}</h3><ul>{}</ul></div>",
+            esc(&naam),
+            v.items.iter().map(|i| format!("<li>{}</li>", esc(i))).collect::<String>()
+        );
+    }
+    let li = |v: &[String]| v.iter().map(|i| format!("<li>{}</li>", esc(i))).collect::<String>();
+    let inhoud = format!(
+        r##"<article class="cv" data-scene="raster">
+<header class="cv-kop paneel">
+  <h1>{naam}</h1>
+  <p class="hero-titel">{titel} <span>| {ondertitel}</span></p>
+  <p>{tagline}</p>
+  <p class="meta"><a href="mailto:{email}">{email}</a> · {woonplaats} · <a href="{url}/">hendriks.pm</a></p>
+  <p class="cv-acties" hidden><button type="button" class="knop" data-actie="print">Opslaan als pdf / printen</button></p>
+</header>
+
+<section class="paneel" aria-labelledby="werk">
+  <h2 id="werk">Werkervaring</h2>
+  <div class="filters" role="group" aria-label="Filter op domein" hidden>{filters}</div>
+  <p class="filter-uitleg meta" aria-live="polite"></p>
+  <ol class="tijdlijn">{werk}</ol>
+</section>
+
+<section class="paneel" aria-labelledby="opleiding" data-scene="golven">
+  <h2 id="opleiding">Opleiding</h2>
+  <ul class="opleiding">{opleiding}</ul>
+  <h3>Aanvullend</h3>
+  <ul>{kwal}</ul>
+</section>
+
+<section class="paneel" aria-labelledby="vaardigheden" data-scene="netwerk">
+  <h2 id="vaardigheden">Techniek</h2>
+  <div class="vaardigheden">{vaardig}</div>
+</section>
+
+<section class="paneel" aria-labelledby="publicatie" data-scene="golven">
+  <h2 id="publicatie">Publicatie</h2>
+  <p class="citatie">{citatie} <a href="https://doi.org/{doi}">doi:{doi}</a></p>
+</section>
+
+<section class="paneel" aria-labelledby="naast" data-scene="sterren">
+  <h2 id="naast">Naast het werk</h2>
+  <h3>Vrijwilligerswerk</h3>
+  <ul>{vrij}</ul>
+  <h3>Interesses</h3>
+  {interesses}
+</section>
+</article>"##,
+        naam = esc(&s.naam),
+        titel = esc(&s.titel),
+        ondertitel = esc(&s.ondertitel),
+        tagline = esc(&s.tagline),
+        email = esc(&s.email),
+        woonplaats = esc(&s.woonplaats),
+        url = s.url,
+        kwal = li(&cv.kwalificaties),
+        citatie = citatie(&cv.publicatie),
+        doi = cv.publicatie.doi,
+        vrij = li(&cv.nevenactiviteiten.vrijwilligerswerk),
+        interesses = chips(&cv.nevenactiviteiten.interesses),
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: "/cv/",
+            titel: format!("Cv | {}", s.naam),
+            beschrijving: format!("Cv van {}, {}: werkervaring, opleiding, techniek en publicatie.", s.naam, s.titel),
+            scene: "raster",
+            soort: "profile",
+            jsonld: vec![],
+            extra_js: &["js/cv.js"],
+        },
+        &inhoud,
+    )
+}
+
+fn projecten_index(c: &Ctx, projecten: &[Project]) -> String {
+    let kaarten: String = projecten.iter().map(|p| projectkaart(c, p)).collect();
+    let inhoud = format!(
+        r#"<section class="blok" data-scene="waterval"><div class="paneel"><h1>Projecten, R&amp;D &amp; showcase</h1><p>Van radiosignaal tot webinterface, van CERN-software tot de meterkast. Een selectie van werk en eigen projecten.</p></div><div class="raster-kaarten">{kaarten}</div></section>"#
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: "/projecten/",
+            titel: format!("Projecten | {}", c.site.naam),
+            beschrijving: "Projecten van Patrick Hendriks: P2000 FLEX-ontvanger, CERN Jiskefet, mySmartLock, homelab-infrastructuur en meer.".into(),
+            scene: "waterval",
+            soort: "website",
+            jsonld: vec![],
+            extra_js: &[],
+        },
+        &inhoud,
+    )
+}
+
+fn project_pagina(c: &Ctx, p: &Project) -> String {
+    let k = &p.kop;
+    let beeld = k
+        .afbeelding
+        .as_ref()
+        .map(|a| {
+            let img = format!("<img src=\"/img/{a}\" alt=\"Schermafbeelding van {}\" width=\"1280\" height=\"720\">", esc(&k.titel));
+            match &k.url {
+                Some(u) => format!("<figure class=\"voorbeeld\"><a href=\"{u}\">{img}</a><figcaption>Live: <a href=\"{u}\">{u}</a></figcaption></figure>"),
+                None => format!("<figure class=\"voorbeeld\">{img}</figure>"),
+            }
+        })
+        .unwrap_or_default();
+    let link = match (&k.url, &k.afbeelding) {
+        (Some(u), None) => format!("<p class=\"cta\"><a class=\"knop primair\" href=\"{u}\">{}</a></p>", esc(u.trim_start_matches("https://"))),
+        _ => String::new(),
+    };
+    let domeinen = k.domeinen.iter().map(|d| c.domein_naam(d)).collect::<Vec<_>>().join(" · ");
+    let inhoud = format!(
+        r#"<article class="artikel" data-scene="{scene}">
+<header class="paneel">
+  <p class="meta"><a href="/projecten/">Projecten</a> / {domeinen}</p>
+  <h1>{titel}</h1>
+  <p class="lead">{kort}</p>
+  <dl class="feiten">
+    <dt>Status</dt><dd>{status}</dd>
+    {rol}
+    <dt>Stack</dt><dd>{stack}</dd>
+  </dl>
+  {link}
+</header>
+{beeld}
+<div class="paneel proza">{html}</div>
+</article>"#,
+        scene = k.scene,
+        titel = esc(&k.titel),
+        kort = esc(&k.kort),
+        status = esc(&k.status),
+        rol = k.rol.as_ref().map(|r| format!("<dt>Rol</dt><dd>{}</dd>", esc(r))).unwrap_or_default(),
+        stack = chips(&k.stack),
+        html = p.html,
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: &format!("/projecten/{}/", p.slug),
+            titel: format!("{} | {}", k.titel, c.site.naam),
+            beschrijving: k.kort.clone(),
+            scene: &k.scene,
+            soort: "article",
+            jsonld: vec![format!(
+                r#"{{"@context":"https://schema.org","@type":"CreativeWork","name":{},"description":{},"author":{{"@id":"{}/#patrick"}},"keywords":{}}}"#,
+                json(&k.titel),
+                json(&k.kort),
+                c.site.url,
+                json_lijst(&k.stack)
+            )],
+            extra_js: &[],
+        },
+        &inhoud,
+    )
+}
+
+fn publicaties(c: &Ctx, cv: &Cv) -> String {
+    let p = &cv.publicatie;
+    let bib = format!(
+        "@inproceedings{{teitsma2020jiskefet,\n  title     = {{{}}},\n  author    = {{{}}},\n  booktitle = {{{}}},\n  volume    = {{{}}},\n  pages     = {{{}}},\n  year      = {{{}}},\n  doi       = {{{}}}\n}}",
+        p.titel,
+        p.auteurs.join(" and "),
+        p.tijdschrift,
+        p.deel,
+        p.artikel,
+        p.jaar,
+        p.doi
+    );
+    let inhoud = format!(
+        r#"<article class="artikel" data-scene="golven">
+<header class="paneel"><h1>Publicaties</h1><p class="lead">Wetenschappelijk werk uit de samenwerking tussen de Hogeschool van Amsterdam en CERN.</p></header>
+<section class="paneel proza">
+  <h2>{titel}</h2>
+  <p class="citatie">{citatie}</p>
+  <p class="cta"><a class="knop primair" href="https://doi.org/{doi}">Lees de publicatie (doi:{doi})</a></p>
+  <h3>Mijn bijdrage</h3>
+  <p>{bijdrage}</p>
+  <p>Meer over de architectuur en de lessen voor software die tien jaar mee moet: <a href="/projecten/jiskefet/">Jiskefet</a>.</p>
+  <h3>BibTeX</h3>
+  <pre><code>{bib}</code></pre>
+</section>
+</article>"#,
+        titel = esc(&p.titel),
+        citatie = citatie(p),
+        doi = p.doi,
+        bijdrage = esc(&p.bijdrage),
+        bib = esc(&bib),
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: "/publicaties/",
+            titel: format!("Publicaties | {}", c.site.naam),
+            beschrijving: format!("{} ({}, {}).", p.titel, p.tijdschrift, p.jaar),
+            scene: "golven",
+            soort: "website",
+            jsonld: vec![format!(
+                r#"{{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":{},"author":[{}],"datePublished":"{}","isPartOf":{{"@type":"Periodical","name":{}}},"sameAs":"https://doi.org/{}"}}"#,
+                json(&p.titel),
+                p.auteurs.iter().map(|a| format!(r#"{{"@type":"Person","name":{}}}"#, json(a))).collect::<Vec<_>>().join(","),
+                p.jaar,
+                json(&p.tijdschrift),
+                p.doi
+            )],
+            extra_js: &[],
+        },
+        &inhoud,
+    )
+}
+
+fn blog_index(c: &Ctx, posts: &[Post]) -> String {
+    let inhoud = format!(
+        r#"<section class="blok" data-scene="sterren"><div class="paneel"><h1>Engineering notes</h1><p class="lead">Notities over Rust en WebAssembly, RF en FLEX, systeemarchitectuur, homelab en edge-infrastructuur, en lessen uit grote softwareprojecten.</p>{}<p class="meta"><a href="/blog/feed.xml">Volg via de Atom-feed</a></p></div></section>"#,
+        postlijst(posts, usize::MAX)
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: "/blog/",
+            titel: format!("Engineering notes | {}", c.site.naam),
+            beschrijving: "Technische notities van Patrick Hendriks over Rust/WASM, RF, systeemarchitectuur en infrastructuur.".into(),
+            scene: "sterren",
+            soort: "website",
+            jsonld: vec![],
+            extra_js: &[],
+        },
+        &inhoud,
+    )
+}
+
+fn post_pagina(c: &Ctx, p: &Post) -> String {
+    let inhoud = format!(
+        r#"<article class="artikel" data-scene="{scene}">
+<header class="paneel">
+  <p class="meta"><a href="/blog/">Engineering notes</a> · <time datetime="{d}">{dl}</time> · {lt} min lezen</p>
+  <h1>{titel}</h1>
+  <p class="lead">{sam}</p>
+  {tags}
+</header>
+<div class="paneel proza">{html}</div>
+</article>"#,
+        scene = p.kop.scene,
+        d = p.kop.datum,
+        dl = datum_lang(&p.kop.datum),
+        lt = p.leestijd,
+        titel = esc(&p.kop.titel),
+        sam = esc(&p.kop.samenvatting),
+        tags = chips(&p.kop.tags),
+        html = p.html,
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: &format!("/blog/{}/", p.slug),
+            titel: format!("{} | {}", p.kop.titel, c.site.naam),
+            beschrijving: p.kop.samenvatting.clone(),
+            scene: &p.kop.scene,
+            soort: "article",
+            jsonld: vec![format!(
+                r#"{{"@context":"https://schema.org","@type":"BlogPosting","headline":{},"description":{},"datePublished":"{}","inLanguage":"nl","author":{{"@id":"{}/#patrick"}},"keywords":{}}}"#,
+                json(&p.kop.titel),
+                json(&p.kop.samenvatting),
+                p.kop.datum,
+                c.site.url,
+                json_lijst(&p.kop.tags)
+            )],
+            extra_js: &[],
+        },
+        &inhoud,
+    )
+}
+
+fn lab_index(c: &Ctx) -> String {
+    let inhoud = r#"<section class="blok" data-scene="waterval"><div class="paneel"><h1>Lab</h1><p class="lead">Kleine, werkende experimenten die in je browser draaien. Geschreven in Rust, gecompileerd naar WebAssembly.</p>
+<ul class="posts"><li><article><p class="meta">Rust · WebAssembly · DSP</p><h3><a href="/lab/flex/">FLEX-zender en -ontvanger</a></h3><p>Typ een P2000-achtig bericht, kies hoeveel ruis er op de lucht zit en kijk hoe de ontvanger het bericht uit de waterval terughaalt, inclusief foutcorrectie.</p></article></li></ul>
+<p>Ook leuk: druk op <kbd>S</kbd> voor de showcase-modus met alle achtergrondeffecten, of op <kbd>I</kbd> voor de System Inspector.</p></div></section>"#;
+    pagina(
+        c,
+        &Meta {
+            pad: "/lab/",
+            titel: format!("Lab | {}", c.site.naam),
+            beschrijving: "Werkende experimenten in Rust en WebAssembly van Patrick Hendriks.".into(),
+            scene: "waterval",
+            soort: "website",
+            jsonld: vec![],
+            extra_js: &[],
+        },
+        inhoud,
+    )
+}
+
+fn lab_flex(c: &Ctx) -> String {
+    let inhoud = r##"<article class="artikel lab" data-scene="waterval">
+<header class="paneel">
+  <p class="meta"><a href="/lab/">Lab</a> / Rust · WebAssembly · DSP</p>
+  <h1>FLEX-zender en -ontvanger in je browser</h1>
+  <p class="lead">Een vereenvoudigde versie van het protocol waarmee P2000-alarmeringen worden verstuurd. De zender en de ontvanger zijn in Rust geschreven en draaien hier als WebAssembly (enkele tientallen kB, zonder externe bibliotheken).</p>
+</header>
+<section class="paneel" aria-labelledby="proef">
+  <h2 id="proef">Proberen</h2>
+  <form class="flex-form" id="flex-form">
+    <label>Bericht <input type="text" id="flex-tekst" maxlength="120" value="P 1 BDH-01 Gebouwbrand Marktstraat Sneek 021131"></label>
+    <label>Signaal/ruis <output id="flex-snr-uit">12 dB</output><input type="range" id="flex-snr" min="-4" max="24" step="1" value="12"></label>
+    <label class="vink"><input type="checkbox" id="flex-burst"> Korte storing (burst) toevoegen</label>
+    <button type="submit" class="knop primair">Uitzenden</button>
+  </form>
+  <div class="flex-scherm">
+    <figure><canvas id="flex-waterval" width="512" height="240" aria-label="Waterval: het spectrum van −8 tot +8 kHz door de tijd"></canvas><figcaption>Waterval: −8 kHz … +8 kHz, tijd loopt naar beneden. De twee banen zijn de 0- en 1-toon; rechts een zwakke buurzender.</figcaption></figure>
+    <figure><canvas id="flex-oog" width="256" height="240" aria-label="Zachte bits van het laatste blok"></canvas><figcaption>Zachte bits van het laatste blok: hoe verder van het midden, hoe zekerder.</figcaption></figure>
+  </div>
+  <p class="flex-uit" aria-live="polite"><span class="meta">Ontvangen:</span> <output id="flex-uit">–</output></p>
+  <p class="meta" id="flex-status">Nog niets uitgezonden.</p>
+  <noscript><p>Voor deze proef is JavaScript met WebAssembly nodig. De uitleg hieronder werkt ook zonder.</p></noscript>
+</section>
+<section class="paneel proza" aria-labelledby="hoe">
+  <h2 id="hoe">Wat er gebeurt</h2>
+  <ol>
+    <li><strong>Codering.</strong> De tekst wordt 7-bit ASCII, drie tekens per codewoord van 21 databits. Een kopwoord vertelt hoe lang het bericht is.</li>
+    <li><strong>Foutcorrectie.</strong> Elk codewoord krijgt 10 bits BCH(31,21)-pariteit met generatorpolynoom $g(x)=x^{10}+x^9+x^8+x^6+x^5+x^3+1$ en één even pariteitsbit. De ontvanger kan daarmee twee bitfouten per woord herstellen en drie fouten herkennen.</li>
+    <li><strong>Interleaving.</strong> Per blok van acht woorden gaat eerst bit 31 van alle acht woorden de lucht in, dan bit 30, enzovoort. Een storing van zestien bits raakt zo elk woord hooguit twee keer: precies wat BCH nog kan repareren. Zet de storing aan en kijk naar de teller "hersteld".</li>
+    <li><strong>Modulatie.</strong> 2-FSK op 1600 baud: een 1 is +4,8 kHz, een 0 is −4,8 kHz, als complex basisbandsignaal op 16 kHz. Daarna komt er ruis op met de gekozen signaal-ruisverhouding.</li>
+    <li><strong>Ontvangst.</strong> Een FM-discriminator (het faseverschil tussen opeenvolgende samples) geeft de frequentie terug. De ontvanger probeert alle tien samplefasen, zoekt het 32-bit synchronisatiewoord met maximaal twee fouten en neemt de fase met het sterkste signaal.</li>
+  </ol>
+  <p>Het echte FLEX gebruikt daarnaast frames van 1,875 s, cycli, 4-FSK op 3200 baud en adresvelden voor de pagers. In de praktijk ontvangt een LilyGO T-Echo die signalen bij mij thuis; zie het <a href="/projecten/p2000/">P2000-project</a>.</p>
+</section>
+</article>"##;
+    pagina(
+        c,
+        &Meta {
+            pad: "/lab/flex/",
+            titel: format!("FLEX-zender en -ontvanger in Rust/WASM | {}", c.site.naam),
+            beschrijving: "Een vereenvoudigde FLEX/P2000-zender en -ontvanger in Rust en WebAssembly: 2-FSK, BCH(31,21), interleaving en ruis.".into(),
+            scene: "waterval",
+            soort: "article",
+            jsonld: vec![],
+            extra_js: &["js/lab-flex.js"],
+        },
+        &markdown_wiskunde(inhoud),
+    )
+}
+
+/// Vervangt $…$ in een stuk HTML door MathML (voor de handgeschreven labpagina).
+fn markdown_wiskunde(html: &str) -> String {
+    let mut o = String::new();
+    let mut rest = html;
+    while let Some(i) = rest.find('$') {
+        let Some(j) = rest[i + 1..].find('$') else { break };
+        o.push_str(&rest[..i]);
+        o.push_str(&mathml(&rest[i + 1..i + 1 + j], false));
+        rest = &rest[i + 2 + j..];
+    }
+    o.push_str(rest);
+    o
+}
+
+fn niet_gevonden(c: &Ctx) -> String {
+    pagina(
+        c,
+        &Meta {
+            pad: "/404.html",
+            titel: format!("Niet gevonden | {}", c.site.naam),
+            beschrijving: "Deze pagina bestaat niet.".into(),
+            scene: "sterren",
+            soort: "website",
+            jsonld: vec![],
+            extra_js: &[],
+        },
+        r#"<section class="blok" data-scene="sterren"><div class="paneel"><h1>404: geen signaal</h1><p class="lead">Op deze frequentie zendt niemand uit.</p><p class="cta"><a class="knop primair" href="/">Naar de start</a> <a class="knop" href="/cv/">Cv</a></p></div></section>"#,
+    )
+}
+
+fn feed(c: &Ctx, posts: &[Post]) -> String {
+    let s = c.site;
+    let bijgewerkt = posts.first().map(|p| p.kop.datum.clone()).unwrap_or_else(|| "2026-12-08".into());
+    let mut o = format!(
+        r#"<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="nl">
+<title>Engineering notes van {naam}</title>
+<link href="{url}/blog/"/>
+<link rel="self" href="{url}/blog/feed.xml"/>
+<id>{url}/blog/</id>
+<updated>{bijgewerkt}T00:00:00Z</updated>
+<author><name>{naam}</name></author>
+"#,
+        naam = esc(&s.naam),
+        url = s.url
+    );
+    for p in posts {
+        let _ = write!(
+            o,
+            "<entry><title>{t}</title><link href=\"{url}/blog/{slug}/\"/><id>{url}/blog/{slug}/</id><updated>{d}T00:00:00Z</updated><summary>{sam}</summary><content type=\"html\">{html}</content></entry>\n",
+            t = esc(&p.kop.titel),
+            url = s.url,
+            slug = p.slug,
+            d = p.kop.datum,
+            sam = esc(&p.kop.samenvatting),
+            html = esc(&p.html)
+        );
+    }
+    o.push_str("</feed>\n");
+    o
+}
+
+// ───────────────────────── schrijven ─────────────────────────
+
+fn schrijf(dist: &Path, pad: &str, inhoud: &str) {
+    let doel = if pad.ends_with('/') { dist.join(pad.trim_start_matches('/')).join("index.html") } else { dist.join(pad.trim_start_matches('/')) };
+    fs::create_dir_all(doel.parent().unwrap()).unwrap();
+    fs::write(&doel, inhoud).unwrap();
+}
+
+fn kopieer_map(van: &Path, naar: &Path) {
+    fs::create_dir_all(naar).unwrap();
+    for e in fs::read_dir(van).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            kopieer_map(&p, &naar.join(e.file_name()));
+        } else {
+            fs::copy(&p, naar.join(e.file_name())).unwrap();
+        }
+    }
+}
+
+fn alle_bestanden(map: &Path, basis: &Path, uit: &mut Vec<(String, u64)>) {
+    for e in fs::read_dir(map).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            alle_bestanden(&p, basis, uit);
+        } else {
+            let rel = p.strip_prefix(basis).unwrap().to_string_lossy().replace('\\', "/");
+            uit.push((rel, e.metadata().map(|m| m.len()).unwrap_or(0)));
+        }
+    }
+}
+
+fn main() {
+    let wortel = PathBuf::from(std::env::args().nth(1).unwrap_or_else(|| ".".into()));
+    let inhoud = wortel.join("inhoud");
+    let dist = wortel.join("dist");
+    let site: Site = toml::from_str(&fs::read_to_string(inhoud.join("site.toml")).unwrap()).expect("site.toml");
+    let cv: Cv = toml::from_str(&fs::read_to_string(inhoud.join("cv.toml")).unwrap()).expect("cv.toml");
+
+    let projecten: Vec<Project> = md_bestanden(&inhoud.join("projecten"))
+        .iter()
+        .map(|p| {
+            let (kop, body): (ProjectKop, String) = lees_frontmatter(p);
+            Project { slug: slug_van(p), kop, html: markdown(&body) }
+        })
+        .collect();
+    let mut posts: Vec<Post> = md_bestanden(&inhoud.join("blog"))
+        .iter()
+        .map(|p| {
+            let (kop, body): (PostKop, String) = lees_frontmatter(p);
+            let woorden = body.split_whitespace().count();
+            Post { slug: slug_van(p), kop, html: markdown(&body), leestijd: (woorden / 200).max(1) }
+        })
+        .collect();
+    posts.sort_by(|a, b| b.kop.datum.cmp(&a.kop.datum));
+
+    // web/ → dist/, met versies voor cache-busting (dist/flex.wasm e.d. zet bouw.sh er vooraf in).
+    let _ = fs::remove_dir_all(dist.join("css"));
+    let _ = fs::remove_dir_all(dist.join("js"));
+    kopieer_map(&wortel.join("web"), &dist);
+    let mut versies = BTreeMap::new();
+    for map in ["css", "js"] {
+        for e in fs::read_dir(dist.join(map)).unwrap().flatten() {
+            let rel = format!("{map}/{}", e.file_name().to_string_lossy());
+            versies.insert(rel, hash(&fs::read(e.path()).unwrap()));
+        }
+    }
+    let domeinen = site.domein.iter().map(|d| (d.id.clone(), d.clone())).collect();
+    let c = Ctx { site: &site, versies, domeinen };
+
+    let mut paden: Vec<String> = vec!["/".into(), "/cv/".into(), "/projecten/".into(), "/publicaties/".into(), "/blog/".into(), "/lab/".into(), "/lab/flex/".into()];
+    schrijf(&dist, "/", &home(&c, &cv, &projecten, &posts));
+    schrijf(&dist, "/cv/", &cv_pagina(&c, &cv));
+    schrijf(&dist, "/projecten/", &projecten_index(&c, &projecten));
+    for p in &projecten {
+        let pad = format!("/projecten/{}/", p.slug);
+        schrijf(&dist, &pad, &project_pagina(&c, p));
+        paden.push(pad);
+    }
+    schrijf(&dist, "/publicaties/", &publicaties(&c, &cv));
+    schrijf(&dist, "/blog/", &blog_index(&c, &posts));
+    for p in &posts {
+        let pad = format!("/blog/{}/", p.slug);
+        schrijf(&dist, &pad, &post_pagina(&c, p));
+        paden.push(pad);
+    }
+    schrijf(&dist, "/blog/feed.xml", &feed(&c, &posts));
+    schrijf(&dist, "/lab/", &lab_index(&c));
+    schrijf(&dist, "/lab/flex/", &lab_flex(&c));
+    schrijf(&dist, "/404.html", &niet_gevonden(&c));
+    let mut sitemap = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
+    for p in &paden {
+        let _ = writeln!(sitemap, "<url><loc>{}{}</loc></url>", site.url, p);
+    }
+    sitemap.push_str("</urlset>\n");
+    schrijf(&dist, "/sitemap.xml", &sitemap);
+    schrijf(&dist, "/robots.txt", &format!("User-agent: *\nAllow: /\nSitemap: {}/sitemap.xml\n", site.url));
+
+    // Build-info voor de System Inspector (na alle andere bestanden, zodat de groottes kloppen).
+    let mut bestanden = Vec::new();
+    alle_bestanden(&dist, &dist, &mut bestanden);
+    bestanden.retain(|(p, _)| p != "build.json");
+    bestanden.sort();
+    let env = |k: &str| std::env::var(k).unwrap_or_else(|_| "onbekend".into());
+    let mut b = format!(
+        "{{\"gebouwd\":{},\"commit\":{},\"rustc\":{},\"generator\":\"bouw {} (Rust)\",\"paginas\":{},\"bestanden\":[",
+        json(&env("BOUW_TIJD")),
+        json(&env("BOUW_COMMIT")),
+        json(&env("BOUW_RUSTC")),
+        env!("CARGO_PKG_VERSION"),
+        paden.len() + 1
+    );
+    b.push_str(&bestanden.iter().map(|(p, n)| format!("[{},{n}]", json(p))).collect::<Vec<_>>().join(","));
+    b.push_str("]}\n");
+    schrijf(&dist, "/build.json", &b);
+    let totaal: u64 = bestanden.iter().map(|(_, n)| n).sum();
+    println!("{} pagina's, {} bestanden, {} kB in {}", paden.len() + 1, bestanden.len(), totaal / 1024, dist.display());
+}

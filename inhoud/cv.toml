@@ -1,0 +1,127 @@
+kwalificaties = [
+  "Didactische bevoegdheid (hbo-onderwijs)",
+  "Technisch projectleiderschap (Scrum, gedistribueerde/internationale teams)",
+  "Rijbewijs B",
+]
+
+[[werk]]
+rol = "Technisch Projectmanager & Systems Lead"
+organisatie = "Stichting Helden in IT"
+plaats = "Alkmaar"
+van = "2023-07"
+domeinen = ["onderwijs", "embedded", "architectuur"]
+tags = ["Projectmanagement", "Embedded Systemen", "Softwareontwikkeling", "Coaching"]
+tekst = "Technische aansturing, architectuurbegeleiding en projectmanagement binnen een leer-werktraject, waarin (her)intreders en jongeren met een afstand tot de arbeidsmarkt samen echte klantvraagstukken oplossen op het gebied van softwareontwikkeling en embedded systemen."
+
+[[werk]]
+rol = "Coördinator Projectontwikkeling & Infrastructuur"
+organisatie = "Roads Technology"
+plaats = "Hoofddorp"
+van = "2022-11"
+tot = "2023-06"
+domeinen = ["infra", "architectuur"]
+tags = ["Infrastructuur", "Netwerken", "Systeemintegratie", "Zorg-IT"]
+tekst = "Architectuurafstemming en coördinatie van de netwerk-, systeem- en applicatie-infrastructuur voor de uitrol binnen het Arkin GGZ-netwerk en subdeelnemers."
+
+[[werk]]
+rol = "Docent Technische Informatica & Projectcoördinator"
+organisatie = "Hogeschool van Amsterdam (HvA)"
+plaats = "Amsterdam"
+van = "2018-08"
+tot = "2022-11"
+domeinen = ["architectuur", "onderwijs"]
+tags = ["Systeemarchitectuur", "CERN / ALICE", "Requirements Engineering", "Onderwijs", "Scrum"]
+tekst = "Onderwijs in technische informatica en technisch projectleiderschap voor het ALICE Bookkeeping-systeem (Jiskefet) voor CERN (Genève). Verantwoordelijk voor requirements-analyse (IEEE Std 830), systeemarchitectuur (OpenAPI/REST, datamodel, deployment-inrichting en duurzaamheid tot LHC Run 4 / 2029) en de aansturing van opeenvolgende internationale studententeams (Amsterdam en Moscow Polytechnic University)."
+project = "jiskefet"
+
+[[werk]]
+rol = "Ontwikkelaar Embedded Systemen (afstudeerstage)"
+organisatie = "Alphatronics B.V."
+plaats = "Nijkerk"
+van = "2018-02"
+tot = "2018-07"
+domeinen = ["embedded"]
+tags = ["Embedded C", "ARM", "BLE", "LoRa", "IoT Security"]
+tekst = "Ontwerp en realisatie van mySmartLock, een elektronische sleutelbuis die je met een smartphone via Bluetooth Smart (BLE) bedient. Geprogrammeerd in C op een ARM-platform van Silicon Labs, geïntegreerd met een LoRa-transceivermodule van Murata (ST-microcontroller, Semtech LoRa-chipset). Inclusief afweging van communicatieprotocollen, energieverbruik en draadloze beveiliging."
+project = "mysmartlock"
+
+[[werk]]
+rol = "Systeembeheerder / Systems & Application Engineer"
+organisatie = "Infomedics B.V."
+plaats = "Almere"
+van = "2015-07"
+tot = "2018-02"
+domeinen = ["infra", "architectuur"]
+tags = ["Event-Driven", "MQTT", "Raspberry Pi", "Systeembeheer"]
+tekst = "Ontwerp en implementatie van een event-driven realtime narrowcasting-architectuur op basis van Raspberry Pi voor telefonische wachtrijen per afdeling, met MQTT als message broker voor het dispatchen van events, gecombineerd met systeembeheer en gebruikersondersteuning."
+
+[[werk]]
+rol = "Applicatieontwikkelaar (stage)"
+organisatie = "Infomedics B.V."
+plaats = "Almere"
+van = "2016-02"
+tot = "2016-07"
+domeinen = ["architectuur", "infra"]
+tags = ["Systeemintegratie", "JVM", ".NET C#", "Cisco Telephony"]
+tekst = "Systeemintegratie en applicatieontwikkeling rond de Cisco-telefooncentrale en maatwerk bedrijfssoftware; procesautomatisering via API-uitbreidingen van de telefooncentrale in de centrale VM (JVM, .NET C#)."
+
+[[werk]]
+rol = "Telecom, Netwerken & Technische Support"
+organisatie = "KPN, XS4ALL, Canal Digitaal, Ziggo, Lijbrandt / XMS"
+plaats = "Almere, Amsterdam, Lisserbroek, Hilversum, Diemen"
+tot = "2014"
+periode = "tot 2014"
+domeinen = ["infra"]
+tags = ["Telecom", "Netwerken", "Ketenproblematiek", "NOC / Broadcast"]
+tekst = "Vroege loopbaan, parttime naast de studie."
+punten = [
+  "**KPN:** doorgegroeid van 2e-lijns technische ondersteuning naar een gespecialiseerd allround probleemteam voor ketenoverstijgende storingen, en het technisch aansturen van externe partijen bij aanleg en herstel van fysieke netwerkverbindingen.",
+  "**XS4ALL:** als een van de jongste technische medewerkers inhoudelijke ondersteuning op breedband-, netwerk- en internetdiensten in een hoogtechnische provideromgeving.",
+  "**Canal Digitaal:** technische ondersteuning met verdieping in de satelliet- en broadcastketen (NOC-processen, signaaltransport en infrastructuur).",
+  "**Ziggo & Lijbrandt / XMS:** technische klanten- en netwerkondersteuning en deelprojecten rond consumenten- en glasvezelverbindingen.",
+]
+
+[[opleiding]]
+naam = "Bachelor Technische Informatica"
+instelling = "Hogeschool van Amsterdam"
+periode = "2014 – 2018"
+tekst = "Afstudeerscriptie: mySmartLock, slim sleutelbeheer met IoT (Alphatronics B.V., begeleider dr. M. Teitsma)."
+
+[[opleiding]]
+naam = "Master Software Engineering"
+instelling = "Hogeschool van Amsterdam"
+periode = "2019 – 2020"
+tekst = "Voortijdig gestopt om te focussen op werk en de CERN-projectcoördinatie."
+
+[[opleiding]]
+naam = "MBO niveau 4 Applicatieontwikkelaar"
+instelling = "Nova College, Hoofddorp"
+periode = "2010 – 2014"
+
+[[vaardigheid]]
+domein = "architectuur"
+items = ["Systeemarchitectuur & domeinmodellering", "Requirements-engineering (IEEE Std 830)", "Linux-serverbeheer (o.a. CentOS), Nginx, PM2", "Event-driven messaging & berichtenbussen (MQTT, Zenoh, RabbitMQ)", "REST-API's & OpenAPI / Swagger", "Geautomatiseerde deployment & IaC (Ansible)", "Dependency- & software-lifecyclemanagement"]
+
+[[vaardigheid]]
+domein = "embedded"
+items = ["Embedded C (ARM Cortex-M / Silicon Labs, ST)", "LoRa, Bluetooth Low Energy, RF / Motorola FLEX (P2000)", "Raspberry Pi, LilyGO T-Echo, M5Stack CoreMP135, StamPLC", "Radiotechniek & digitale signaalverwerking (DSP)"]
+
+[[vaardigheid]]
+domein = "software"
+naam = "Software & Databases"
+items = ["Rust & WebAssembly", "TypeScript & JavaScript (Node.js, NestJS, Mithril)", "Java / JVM & .NET (C#)", "MariaDB, MySQL", "LaTeX (technische documentatie & publicaties)"]
+
+[nevenactiviteiten]
+vrijwilligerswerk = ["Reparateur bij Repaircafé Tussenmeer Osdorp", "Systeembeheerder bij RTV Amstelveen"]
+interesses = ["Radiografie", "Radiotechniek", "Digitale signaalverwerking", "Elektrotechniek", "Cameratechniek", "Astronomie"]
+
+[publicatie]
+titel = "Jiskefet, a bookkeeping application for ALICE"
+auteurs = ["Marten Teitsma", "Vasco Chibante Barroso", "Pascal Boeschoten", "Patrick Hendriks"]
+tijdschrift = "EPJ Web of Conferences"
+deel = "245"
+artikel = "04023"
+jaar = "2020"
+conferentie = "CHEP 2019 (24th International Conference on Computing in High Energy and Nuclear Physics, Adelaide)"
+doi = "10.1051/epjconf/202024504023"
+bijdrage = "Projectcoördinatie namens de Hogeschool van Amsterdam, requirements-engineering (IEEE Std 830), systeemarchitectuur, datamodellering en begeleiding van internationale studententeams."

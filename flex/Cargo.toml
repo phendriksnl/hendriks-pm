@@ -1,0 +1,8 @@
+[package]
+name = "flex"
+version = "0.1.0"
+edition = "2024"
+description = "Vereenvoudigde FLEX-achtige zender/ontvanger (2-FSK, BCH(31,21), interleaving) voor het lab op hendriks.pm"
+
+[lib]
+crate-type = ["cdylib", "rlib"]

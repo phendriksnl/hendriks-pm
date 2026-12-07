@@ -1,0 +1,11 @@
+[package]
+name = "bouw"
+version = "0.1.0"
+edition = "2024"
+description = "Maakt de statische site hendriks.pm uit inhoud/ en web/"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+latex2mathml = "0.2"
