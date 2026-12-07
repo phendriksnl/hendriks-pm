@@ -33,7 +33,7 @@ WASM, (C) Leptos met SSR-server. Gekozen: **A**, uitgebreid met een effectlaag z
 ## Hosting
 Een NixOS-container (Proxmox-LXC, Caddy op :80) in het eigen homelab, neergezet met de dienst-route uit de homelab-repo.
 De Caddy-edge in de cloud doet TLS voor `hendriks.pm`, `www.hendriks.pm` (→ redirect) en `patrick.barfu.nl`.
-Bijwerken: `./bouw.sh && ~/p2000coremp135/scripts/dienst.sh upload patrick dist`.
+Bijwerken: `./rol-uit.sh` (bouwt en uploadt met een absoluut pad; dienst.sh werkt vanuit zijn eigen repo).
 
 ## Aan de bouwer overgelaten
 Exacte kleuren, scènes, teksten van de knoppen; de eerste blogpost gaat over hoe deze site gebouwd is (feitelijk).

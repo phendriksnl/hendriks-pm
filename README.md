@@ -15,9 +15,9 @@ Ontwerp en keuzes: [docs/ontwerp.md](docs/ontwerp.md).
 ```sh
 ./bouw.sh                                   # tests, wasm en site → dist/
 (cd dist && python3 -m http.server 8000)    # lokaal bekijken
-~/p2000coremp135/scripts/dienst.sh upload patrick dist   # live zetten
+./rol-uit.sh                                # bouwen + live zetten
 ```
 Nieuwe blogpost: `inhoud/blog/JJJJ-MM-DD-slug.md` met een kop (`titel`, `datum`, `samenvatting`, `tags`, optioneel
-`scene` = raster|waterval|netwerk|golven|sterren), dan `./bouw.sh` en uploaden.
+`scene` = raster|waterval|netwerk|golven|sterren), dan `./rol-uit.sh`.
 
 Toetsen op de site: **S** showcase-modus (←/→ scènes, Esc terug), **I** System Inspector.
