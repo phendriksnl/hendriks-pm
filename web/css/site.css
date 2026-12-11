@@ -253,3 +253,4 @@ body.showcase .kop { background: rgba(7, 9, 12, .35); }
 .proza figure.foto { margin: 1.6em 0; }
 .proza figure.foto img { display: block; width: 100%; max-width: 30rem; height: auto; border-radius: 8px; border: 1px solid var(--paneel-rand); }
 .proza figure.foto figcaption { color: var(--zacht); font-size: .9rem; margin-top: .5rem; }
+.proza figure.foto.breed img { max-width: 46rem; }

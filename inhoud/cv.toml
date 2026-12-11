@@ -41,8 +41,8 @@ plaats = "Nijkerk"
 van = "2018-02"
 tot = "2018-07"
 domeinen = ["embedded"]
-tags = ["Embedded C", "ARM", "BLE", "LoRa", "IoT Security"]
-tekst = "Ontwerp en realisatie van mySmartLock, een elektronische sleutelbuis die je met een smartphone via Bluetooth Smart (BLE) bedient. Geprogrammeerd in C op een ARM-platform van Silicon Labs, geïntegreerd met een LoRa-transceivermodule van Murata (ST-microcontroller, Semtech LoRa-chipset). Inclusief afweging van communicatieprotocollen, energieverbruik en draadloze beveiliging."
+tags = ["Embedded C", "ARM", "BLE", "LoRa", "Sensoren", "Energiemetingen"]
+tekst = "Ontwerp en realisatie van mySmartLock, een elektronische sleutelbuis die je met een smartphone via Bluetooth Smart (BLE) bedient. Geprogrammeerd in C op een ARM-platform van Silicon Labs, geïntegreerd met een LoRa-transceivermodule van Murata (ST-microcontroller, Semtech LoRa-chipset). Onderzoek naar communicatietechnieken (LoRa, Sigfox en NB-IoT; BLE, wifi en NFC), sabotagedetectie met een accelerometer, sleuteldetectie met een capacitieve sensor, en stroommetingen per onderdeel (prototype 26,75 mA, realistisch ca. 40 µA, ruim vier jaar op een CR123A)."
 project = "mysmartlock"
 
 [[werk]]
