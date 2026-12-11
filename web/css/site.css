@@ -254,3 +254,7 @@ body.showcase .kop { background: rgba(7, 9, 12, .35); }
 .proza figure.foto img { display: block; width: 100%; max-width: 30rem; height: auto; border-radius: 8px; border: 1px solid var(--paneel-rand); }
 .proza figure.foto figcaption { color: var(--zacht); font-size: .9rem; margin-top: .5rem; }
 .proza figure.foto.breed img { max-width: 46rem; }
+.portret { float: right; width: 9rem; height: 9rem; border-radius: 50%; object-fit: cover; margin: 0 0 1rem 1.5rem; border: 2px solid var(--paneel-rand); box-shadow: 0 0 0 4px rgba(79,214,200,.12); }
+.cv-kop .portret { width: 7.5rem; height: 7.5rem; }
+@media (max-width: 600px) { .portret { width: 6.5rem; height: 6.5rem; margin-left: 1rem; } }
+@media print { .cv-kop .portret { width: 3cm; height: 3cm; box-shadow: none; border: 0; } }

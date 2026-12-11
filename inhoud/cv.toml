@@ -113,7 +113,7 @@ items = ["Rust & WebAssembly", "TypeScript & JavaScript (Node.js, NestJS, Mithri
 
 [nevenactiviteiten]
 vrijwilligerswerk = ["Reparateur bij Repaircafé Tussenmeer Osdorp", "Systeembeheerder bij RTV Amstelveen"]
-interesses = ["Radiografie", "Radiotechniek", "Digitale signaalverwerking", "Elektrotechniek", "Cameratechniek", "Astronomie"]
+interesses = ["Airsoft (met een eigen TAK-server voor het team)", "Radiografie", "Radiotechniek", "Digitale signaalverwerking", "Elektrotechniek", "Cameratechniek", "Astronomie"]
 
 [publicatie]
 titel = "Jiskefet, a bookkeeping application for ALICE"

@@ -21,6 +21,8 @@ struct Site {
     url: String,
     linkedin: String,
     github: String,
+    /// Profielfoto in web/img/ (vierkant).
+    portret: Option<String>,
     tagline: String,
     kernwoorden: Vec<String>,
     profiel: String,
@@ -442,7 +444,7 @@ fn pagina(c: &Ctx, m: &Meta, inhoud: &str) -> String {
 
 fn persoon_jsonld(s: &Site) -> String {
     format!(
-        r#"{{"@context":"https://schema.org","@type":"Person","@id":"{url}/#patrick","name":{naam},"jobTitle":{titel},"description":{tagline},"email":"mailto:{email}","url":"{url}/","address":{{"@type":"PostalAddress","addressLocality":"Sneek","addressCountry":"NL"}},"alumniOf":[{{"@type":"CollegeOrUniversity","name":"Hogeschool van Amsterdam"}},{{"@type":"EducationalOrganization","name":"Nova College"}}],"knowsAbout":["Systeemarchitectuur","Embedded systems","Rust","WebAssembly","Requirements engineering","Netwerken","MQTT","Zenoh","RabbitMQ","LoRa","Bluetooth Low Energy","Digitale signaalverwerking"],"knowsLanguage":["nl","en"],"sameAs":["{linkedin}","{github}"]}}"#,
+        r#"{{"@context":"https://schema.org","@type":"Person","@id":"{url}/#patrick","name":{naam},"jobTitle":{titel},"description":{tagline},"email":"mailto:{email}","url":"{url}/","address":{{"@type":"PostalAddress","addressLocality":"Sneek","addressCountry":"NL"}},"alumniOf":[{{"@type":"CollegeOrUniversity","name":"Hogeschool van Amsterdam"}},{{"@type":"EducationalOrganization","name":"Nova College"}}],"knowsAbout":["Systeemarchitectuur","Embedded systems","Rust","WebAssembly","Requirements engineering","Netwerken","MQTT","Zenoh","RabbitMQ","LoRa","Bluetooth Low Energy","Digitale signaalverwerking"],"knowsLanguage":["nl","en"],"sameAs":["{linkedin}","{github}"]{beeld}}}"#,
         url = s.url,
         naam = json(&s.naam),
         titel = json(&format!("{} | {}", s.titel, s.ondertitel)),
@@ -450,6 +452,7 @@ fn persoon_jsonld(s: &Site) -> String {
         email = s.email,
         linkedin = s.linkedin,
         github = s.github,
+        beeld = s.portret.as_ref().map(|b| format!(r#","image":"{}/img/{}""#, s.url, b)).unwrap_or_default(),
     )
 }
 
@@ -557,7 +560,7 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
 <section class="blok" data-scene="netwerk" aria-labelledby="profiel">
   <div class="paneel">
     <h2 id="profiel">Profiel</h2>
-    {profiel}
+    {portret}{profiel}
   </div>
 </section>
 
@@ -599,6 +602,7 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
 </section>"##,
         woonplaats = esc(&s.woonplaats),
         naam = esc(&s.naam),
+        portret = s.portret.as_ref().map(|b| format!(r#"<img class="portret" src="/img/{b}" alt="Portretfoto van {}" width="400" height="400">"#, esc(&s.naam))).unwrap_or_default(),
         titel = esc(&s.titel),
         ondertitel = esc(&s.ondertitel),
         tagline = esc(&s.tagline),
@@ -701,7 +705,7 @@ fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
     let inhoud = format!(
         r##"<article class="cv" data-scene="raster">
 <header class="cv-kop paneel">
-  <h1>{naam}</h1>
+  {portret}<h1>{naam}</h1>
   <p class="hero-titel">{titel} <span>| {ondertitel}</span></p>
   <p>{tagline}</p>
   <p class="meta"><a href="mailto:{email}">{email}</a> · {woonplaats} · <a href="{url}/">hendriks.pm</a> · <a href="{linkedin}" rel="me">linkedin.com/in/phendriks</a> · <a href="{github}" rel="me">github.com/phendriksnl</a></p>
@@ -741,6 +745,7 @@ fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
 </section>
 </article>"##,
         naam = esc(&s.naam),
+        portret = s.portret.as_ref().map(|b| format!(r#"<img class="portret" src="/img/{b}" alt="Portretfoto van {}" width="400" height="400">"#, esc(&s.naam))).unwrap_or_default(),
         titel = esc(&s.titel),
         ondertitel = esc(&s.ondertitel),
         tagline = esc(&s.tagline),
