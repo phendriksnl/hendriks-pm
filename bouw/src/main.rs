@@ -596,7 +596,7 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
     <h2 id="contact">Contact</h2>
     <p>Op zoek naar iemand die het geheel overziet en het daarna ook bouwt? Ik hoor graag van je.</p>
     <p class="groot"><a href="mailto:{email}">{email}</a></p>
-    <p class="cta"><a class="knop" href="{linkedin}" rel="me">LinkedIn: in/phendriks</a> <a class="knop" href="{github}" rel="me">GitHub: phendriksnl</a></p>
+    <p class="cta"><a class="knop" href="{linkedin}" rel="me">LinkedIn: in/p-hendriks</a> <a class="knop" href="{github}" rel="me">GitHub: phendriksnl</a></p>
     <p class="meta">{woonplaats}</p>
   </div>
 </section>"##,
@@ -708,7 +708,7 @@ fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
   {portret}<h1>{naam}</h1>
   <p class="hero-titel">{titel} <span>| {ondertitel}</span></p>
   <p>{tagline}</p>
-  <p class="meta"><a href="mailto:{email}">{email}</a> · {woonplaats} · <a href="{url}/">hendriks.pm</a> · <a href="{linkedin}" rel="me">linkedin.com/in/phendriks</a> · <a href="{github}" rel="me">github.com/phendriksnl</a></p>
+  <p class="meta"><a href="mailto:{email}">{email}</a> · {woonplaats} · <a href="{url}/">hendriks.pm</a> · <a href="{linkedin}" rel="me">linkedin.com/in/p-hendriks</a> · <a href="{github}" rel="me">github.com/phendriksnl</a></p>
   <p class="cv-acties" hidden><button type="button" class="knop" data-actie="print">Opslaan als pdf / printen</button></p>
 </header>
 
