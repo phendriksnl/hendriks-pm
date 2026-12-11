@@ -409,6 +409,105 @@ een eigen baan. Je kunt er klein mee beginnen en hem stukje bij beetje uitbreide
 <figcaption>Een Dyson-zwerm: geen dichte bol, maar een wolk losse collectoren in eigen banen. Hoe meer collectoren, hoe meer van het sterlicht wordt opgevangen.</figcaption>
 </figure>
 
+## Hoe jong we zijn: Pangea en de dinosauriërs
+Om te snappen hoe kort de mensheid nog maar bestaat, helpt het om de geschiedenis van de aarde in één dag
+samen te persen.
+
+<figure class="schema">
+<svg viewBox="0 0 720 330" role="img" aria-label="De geschiedenis van de aarde samengeperst in één dag. Het eerste leven verschijnt rond vier uur in de ochtend. Pangea bestaat van 22:13 tot 23:04, de dinosauriërs leven van 22:47 tot 23:39, en de mens verschijnt pas in de laatste zes seconden voor middernacht">
+<g font-family="ui-monospace,monospace" font-size="11">
+<text x="40" y="16" fill="#d9e0e8" font-size="13">De aarde in één dag (4,54 miljard jaar = 24 uur)</text>
+<rect x="40" y="40" width="640" height="16" rx="3" fill="rgba(79,214,200,.12)" stroke="rgba(79,214,200,.4)"/>
+<rect x="144.3" y="40" width="535.7" height="16" fill="rgba(79,214,200,.22)"/>
+<line x1="40.0" y1="56" x2="40.0" y2="62" stroke="#93a1b0"/><text x="40.0" y="75" fill="#93a1b0" text-anchor="middle">00:00</text>
+<line x1="146.7" y1="56" x2="146.7" y2="62" stroke="#93a1b0"/><text x="146.7" y="75" fill="#93a1b0" text-anchor="middle">04:00</text>
+<line x1="253.3" y1="56" x2="253.3" y2="62" stroke="#93a1b0"/><text x="253.3" y="75" fill="#93a1b0" text-anchor="middle">08:00</text>
+<line x1="360.0" y1="56" x2="360.0" y2="62" stroke="#93a1b0"/><text x="360.0" y="75" fill="#93a1b0" text-anchor="middle">12:00</text>
+<line x1="466.7" y1="56" x2="466.7" y2="62" stroke="#93a1b0"/><text x="466.7" y="75" fill="#93a1b0" text-anchor="middle">16:00</text>
+<line x1="573.3" y1="56" x2="573.3" y2="62" stroke="#93a1b0"/><text x="573.3" y="75" fill="#93a1b0" text-anchor="middle">20:00</text>
+<line x1="680.0" y1="56" x2="680.0" y2="62" stroke="#93a1b0"/><text x="680.0" y="75" fill="#93a1b0" text-anchor="middle">24:00</text>
+<path d="M144.3 38l-4-7h8z" fill="#4fd6c8"/><text x="152.3" y="35" fill="#4fd6c8">eerste leven ≈ 03:54</text>
+<rect x="626.7" y="38" width="53.3" height="20" fill="none" stroke="#ffb547"/>
+<path d="M626.7 58L40 120M680 58L680 120" stroke="#ffb547" stroke-opacity=".5" stroke-dasharray="3 3" fill="none"/>
+<text x="40" y="112" fill="#ffb547">ingezoomd: de laatste twee uur</text>
+<rect x="40" y="122" width="640" height="2" fill="#93a1b0" opacity=".5"/>
+<line x1="40.0" y1="124" x2="40.0" y2="130" stroke="#93a1b0"/><text x="40.0" y="143" fill="#93a1b0" text-anchor="middle">22:00</text>
+<line x1="120.0" y1="124" x2="120.0" y2="130" stroke="#93a1b0"/><text x="120.0" y="143" fill="#93a1b0" text-anchor="middle">22:15</text>
+<line x1="200.0" y1="124" x2="200.0" y2="130" stroke="#93a1b0"/><text x="200.0" y="143" fill="#93a1b0" text-anchor="middle">22:30</text>
+<line x1="280.0" y1="124" x2="280.0" y2="130" stroke="#93a1b0"/><text x="280.0" y="143" fill="#93a1b0" text-anchor="middle">22:45</text>
+<line x1="360.0" y1="124" x2="360.0" y2="130" stroke="#93a1b0"/><text x="360.0" y="143" fill="#93a1b0" text-anchor="middle">23:00</text>
+<line x1="440.0" y1="124" x2="440.0" y2="130" stroke="#93a1b0"/><text x="440.0" y="143" fill="#93a1b0" text-anchor="middle">23:15</text>
+<line x1="520.0" y1="124" x2="520.0" y2="130" stroke="#93a1b0"/><text x="520.0" y="143" fill="#93a1b0" text-anchor="middle">23:30</text>
+<line x1="600.0" y1="124" x2="600.0" y2="130" stroke="#93a1b0"/><text x="600.0" y="143" fill="#93a1b0" text-anchor="middle">23:45</text>
+<line x1="680.0" y1="124" x2="680.0" y2="130" stroke="#93a1b0"/><text x="680.0" y="143" fill="#93a1b0" text-anchor="middle">24:00</text>
+<rect x="113.3" y="160" width="270.7" height="22" rx="4" fill="#8fd8ff" fill-opacity=".25" stroke="#8fd8ff"/><text x="121.3" y="175" fill="#d9e0e8">Pangea · 22:13–23:04</text>
+<rect x="290.9" y="192" width="277.4" height="22" rx="4" fill="#ffb547" fill-opacity=".25" stroke="#ffb547"/><text x="298.9" y="207" fill="#d9e0e8">dinosauriërs · 22:47–23:39</text>
+<path d="M568.4 226v22" stroke="#ff7a6b"/><circle cx="568.4" cy="252" r="4" fill="#ff7a6b"/><text x="568.4" y="272" fill="#ff7a6b" text-anchor="middle">inslag planetoïde · 66 mln jaar geleden</text>
+<path d="M680 160v96" stroke="#4fd6c8"/><text x="680" y="292" fill="#4fd6c8" text-anchor="end">mens: de laatste 6 seconden</text><text x="680" y="308" fill="#93a1b0" text-anchor="end">industriële revolutie: de laatste 0,005 seconde</text>
+</g></svg>
+<figcaption>Als de hele geschiedenis van de aarde in één dag past, leefden de dinosauriërs bijna een uur. De mens bestaat pas een paar seconden.</figcaption></figure>
+
+Zo'n 335 miljoen jaar geleden lagen alle continenten tegen elkaar aan in één supercontinent: **Pangea**.
+Ongeveer 200 miljoen jaar geleden begon het uit elkaar te vallen, en de continenten schuiven nog steeds, een
+paar centimeter per jaar. Op Pangea verschenen de **dinosauriërs**. Ze leefden ruim 160 miljoen jaar op aarde,
+tot 66 miljoen jaar geleden een planetoïde van zo'n tien kilometer insloeg bij wat nu Mexico is.
+
+De dinosauriërs hadden geen telescopen en geen ruimtevaart. Wij wel. In 2022 liet NASA met de DART-missie zien
+dat je de baan van een planetoïde kunt veranderen door er een ruimtesonde tegenaan te laten botsen. Dat is
+voor mij ook een reden om te hopen dat we andere planeten gaan bewonen: een beschaving die op meer dan één
+plek woont, verdwijnt niet door één ramp.
+
+## De Fermi-paradox: waar is iedereen?
+In 1950 vroeg natuurkundige Enrico Fermi tijdens een lunch met collega's: "Maar waar is iedereen dan?" Onze
+melkweg telt honderden miljarden sterren, veel daarvan met planeten, en hij is miljarden jaren ouder dan de
+aarde. Als ook maar één andere beschaving de stap naar de ruimte had gezet, had die de melkweg allang kunnen
+vullen.
+
+<figure class="schema">
+<svg viewBox="0 0 720 294" role="img" aria-label="Vergelijking op logaritmische schaal: de melkweg oversteken duurt op 1 procent van de lichtsnelheid ongeveer 10 miljoen jaar, korter dan het tijdperk van de dinosauriërs en een fractie van de leeftijd van de melkweg">
+<g font-family="ui-monospace,monospace" font-size="12">
+<line x1="230.0" y1="30" x2="230.0" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="230.0" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">10⁵ jaar</text>
+<line x1="316.8" y1="30" x2="316.8" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="316.8" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">10⁶ jaar</text>
+<line x1="403.6" y1="30" x2="403.6" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="403.6" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">10⁷ jaar</text>
+<line x1="490.4" y1="30" x2="490.4" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="490.4" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">10⁸ jaar</text>
+<line x1="577.2" y1="30" x2="577.2" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="577.2" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">10⁹ jaar</text>
+<line x1="664.0" y1="30" x2="664.0" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="664.0" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">10¹⁰ jaar</text>
+<text x="220" y="56" fill="#d9e0e8" text-anchor="end">melkweg oversteken op 10% c</text>
+<rect x="230" y="43" width="86.8" height="18" rx="3" fill="#4fd6c8" fill-opacity=".35" stroke="#4fd6c8"/>
+<text x="322.8" y="56" fill="#4fd6c8" text-anchor="start" font-size="11">1 mln jaar</text>
+<text x="220" y="90" fill="#d9e0e8" text-anchor="end">melkweg oversteken op 1% c</text>
+<rect x="230" y="77" width="173.6" height="18" rx="3" fill="#4fd6c8" fill-opacity=".35" stroke="#4fd6c8"/>
+<text x="409.6" y="90" fill="#4fd6c8" text-anchor="start" font-size="11">10 mln jaar</text>
+<text x="220" y="124" fill="#d9e0e8" text-anchor="end">Homo sapiens</text>
+<rect x="230" y="111" width="41.4" height="18" rx="3" fill="#d9e0e8" fill-opacity=".35" stroke="#d9e0e8"/>
+<text x="277.4" y="124" fill="#d9e0e8" text-anchor="start" font-size="11">300.000 jaar</text>
+<text x="220" y="158" fill="#d9e0e8" text-anchor="end">tijdperk dinosauriërs</text>
+<rect x="230" y="145" width="279.0" height="18" rx="3" fill="#ffb547" fill-opacity=".35" stroke="#ffb547"/>
+<text x="515.0" y="158" fill="#ffb547" text-anchor="start" font-size="11">165 mln jaar</text>
+<text x="220" y="192" fill="#d9e0e8" text-anchor="end">leeftijd aarde</text>
+<rect x="230" y="179" width="404.2" height="18" rx="3" fill="#ffb547" fill-opacity=".35" stroke="#ffb547"/>
+<text x="628.2" y="192" fill="#ffb547" text-anchor="end" font-size="11">4,5 mld jaar</text>
+<text x="220" y="226" fill="#d9e0e8" text-anchor="end">leeftijd melkweg</text>
+<rect x="230" y="213" width="445.6" height="18" rx="3" fill="#ffb547" fill-opacity=".35" stroke="#ffb547"/>
+<text x="669.6" y="226" fill="#ffb547" text-anchor="end" font-size="11">± 13,6 mld jaar</text>
+<text x="230" y="264" fill="#93a1b0" font-size="11">logaritmische schaal · melkweg ≈ 100.000 lichtjaar breed</text>
+</g></svg>
+<figcaption>Zelfs langzaam reizen kost op kosmische schaal weinig tijd. In de tijd dat de dinosauriërs leefden, had een beschaving op 1% van de lichtsnelheid de melkweg zestien keer kunnen oversteken.</figcaption></figure>
+
+Toch zien we niets: geen signalen, geen sondes, geen Dyson-zwermen. In 1961 zette astronoom Frank Drake de
+factoren op een rij in de **Drake-vergelijking**: hoeveel sterren er ontstaan, hoeveel planeten leefbaar zijn,
+hoe vaak daar leven ontstaat en intelligent wordt, en hoe lang een beschaving signalen uitzendt. Over bijna
+al die factoren weten we nog maar heel weinig. Er zijn een paar mogelijke antwoorden:
+- **We zijn vroeg.** Misschien zijn we een van de eerste beschavingen in de melkweg.
+- **Het grote filter.** Econoom Robin Hanson bedacht in 1996 het idee van een stap die bijna geen enkele
+  beschaving haalt. Ligt dat filter achter ons, bijvoorbeeld bij het ontstaan van leven, dan zijn we
+  zeldzaam. Ligt het nog voor ons, dan is de vraag of wij erdoorheen komen.
+- **Ze zijn er wel, maar we zien ze niet.** Misschien communiceren ze op een manier die we niet herkennen, of
+  kijken we nog niet lang en goed genoeg.
+
+Voor een techno-utopist is dat een spannende vraag. Als niemand ons voorgaat, is het aan ons om de eerste te
+zijn. En als er wel anderen zijn, hoop ik dat we ze ooit ontmoeten en met ze samenwerken.
+
 ## Waarom AI voor mij geen gevaar is
 Veel mensen zien AI vooral als bedreiging. Ik zie het als een uitkomst. De natuurkunde staat de stap naar
 type 1 toe: zonne-energie, opslag, fusie, nieuwe materialen. Wat ontbreekt, is tempo. Er moet nog ontzettend
