@@ -1,7 +1,7 @@
 +++
 titel = "Op weg naar een type 1-beschaving: waarom ik een techno-utopist ben"
 datum = "2026-12-11"
-samenvatting = "De Kardashev-schaal meet een beschaving aan de energie die ze gebruikt. Wij zitten nog niet eens op type 1. Ik denk dat we er komen, en dat AI daarbij geen gevaar is maar juist de versneller."
+samenvatting = "De Kardashev-schaal meet een beschaving aan de energie die ze gebruikt. Wij zitten nog niet eens op type 1. Ik hoop dat ik het nog meemaak, en ik denk dat AI daarbij geen gevaar is maar juist de versneller."
 tags = ["Visie", "AI", "Energie", "Ruimtevaart"]
 scene = "sterren"
 +++
@@ -45,4 +45,4 @@ te bewonen, en daarmee hoeft het voortbestaan van de mensheid niet meer af te ha
 lange termijn hoop ik op meer: samenwerking op de schaal van sterrenstelsels, met wie of wat we daar ook
 tegenkomen.
 
-Of ik dat zelf nog meemaak, weet ik niet. Maar ik werk graag aan technologie die die kant op wijst.
+Mijn hoop is dat ik zelf nog meemaak dat we een type 1-beschaving worden. Tot die tijd werk ik graag aan technologie die die kant op wijst.
