@@ -18,7 +18,7 @@ DIN-rail-rackomgeving.
 - **Reproduceerbaar beheer:** diensten draaien als containers op een Proxmox-cluster en worden declaratief
   beschreven (Nix-flake). Een nieuwe dienst neerzetten is één regel configuratie en één commando; back-ups
   gaan kruiselings tussen de locaties.
-- **Domotica en radio:** Home Assistant met Zigbee en Thread/Matter, een WebSDR en Meshtastic-nodes, allemaal
+- **Domotica en radio:** Home Assistant met Zigbee en Thread/Matter, een WebSDR en een [Meshtastic-zonnenode](/projecten/meshtastic/), allemaal
   aangesloten op dezelfde Zenoh/MQTT-bus.
 
 Hoe de locaties samen één netwerk vormen (ZeroTier, DNS, single sign-on, back-ups) staat in
