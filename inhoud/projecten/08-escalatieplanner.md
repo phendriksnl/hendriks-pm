@@ -12,6 +12,14 @@ scene = "sterren"
 Een groepsplanner voor uitjes met vrienden. Iemand start een groep, deelt de link, en iedereen doet mee met alleen
 een naam en een pincode. Er zijn geen accounts nodig.
 
+## Waarom die naam
+Ik zit in een WhatsApp-groep met oud-klasgenoten, waarmee we een reünie hebben gehad. Heel gezellig, maar
+helemaal los zijn we niet gegaan: het is niet *geëscaleerd*. Deze planner moet daar verandering in brengen.
+De naam knipoogt ook naar de bekende meme
+["That escalated quickly"](https://knowyourmeme.com/memes/that-escalated-quickly) van Ron Burgundy uit
+*Anchorman*. Van "we moeten echt eens afspreken" naar een datum in de agenda, en als het meezit ook nog een
+avond die uit de hand loopt.
+
 ## EscalatiePlanner
 - **Beschikbaarheid:** iedereen geeft beschikbaarheid, voorkeursdagen en blokkades op.
 - **Interesses en tips:** van bordspellen tot fine dining, met links naar restaurants en activiteiten.
