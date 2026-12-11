@@ -508,6 +508,123 @@ al die factoren weten we nog maar heel weinig. Er zijn een paar mogelijke antwoo
 Voor een techno-utopist is dat een spannende vraag. Als niemand ons voorgaat, is het aan ons om de eerste te
 zijn. En als er wel anderen zijn, hoop ik dat we ze ooit ontmoeten en met ze samenwerken.
 
+## Panspermie: misschien komen we zelf van elders
+Een van de mooiste ideeën in dit verband is **panspermie**: de gedachte dat leven niet op elke planeet
+opnieuw hoeft te ontstaan, maar zich door de ruimte kan verspreiden. Bijvoorbeeld met gesteente dat bij een
+inslag van een planeet wordt geslagen en jaren later op een andere planeet terechtkomt.
+
+<figure class="schema">
+<svg viewBox="0 0 720 250" role="img" aria-label="Panspermie: een inslag slaat gesteente van een planeet de ruimte in, microben overleven de reis in het gesteente, en het gesteente landt als meteoriet op een andere planeet">
+<defs><radialGradient id="p-mars" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#d2774a"/><stop offset="1" stop-color="#4a1f12"/></radialGradient><radialGradient id="p-aarde" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#3f8fb8"/><stop offset=".7" stop-color="#173a55"/><stop offset="1" stop-color="#0a1520"/></radialGradient><radialGradient id="p-flits" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6dd"/><stop offset=".4" stop-color="#ffb547" stop-opacity=".8"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient></defs>
+<g fill="#d9e0e8"><circle cx="171.3" cy="108.8" r=".8" opacity="0.3"/><circle cx="434.8" cy="125.1" r=".8" opacity="0.2"/><circle cx="9.5" cy="167.5" r=".8" opacity="0.3"/><circle cx="168.7" cy="199.1" r=".8" opacity="0.4"/><circle cx="602.3" cy="95.3" r=".8" opacity="0.5"/><circle cx="108.4" cy="127.0" r=".8" opacity="0.5"/><circle cx="376.7" cy="148.3" r=".8" opacity="0.5"/><circle cx="46.1" cy="151.6" r=".8" opacity="0.4"/><circle cx="216.9" cy="6.2" r=".8" opacity="0.5"/><circle cx="340.4" cy="143.8" r=".8" opacity="0.6"/><circle cx="514.2" cy="184.2" r=".8" opacity="0.4"/><circle cx="576.7" cy="88.9" r=".8" opacity="0.6"/><circle cx="632.8" cy="19.5" r=".8" opacity="0.3"/><circle cx="156.2" cy="193.1" r=".8" opacity="0.4"/><circle cx="451.2" cy="60.2" r=".8" opacity="0.4"/><circle cx="277.8" cy="70.2" r=".8" opacity="0.4"/><circle cx="420.7" cy="180.8" r=".8" opacity="0.5"/><circle cx="668.8" cy="171.3" r=".8" opacity="0.6"/><circle cx="483.3" cy="32.6" r=".8" opacity="0.5"/><circle cx="694.5" cy="180.9" r=".8" opacity="0.4"/><circle cx="513.9" cy="42.2" r=".8" opacity="0.5"/><circle cx="412.9" cy="57.0" r=".8" opacity="0.2"/><circle cx="614.8" cy="198.0" r=".8" opacity="0.2"/><circle cx="576.4" cy="82.1" r=".8" opacity="0.3"/><circle cx="211.6" cy="153.8" r=".8" opacity="0.5"/><circle cx="31.8" cy="122.9" r=".8" opacity="0.2"/><circle cx="517.3" cy="66.2" r=".8" opacity="0.6"/><circle cx="706.1" cy="101.1" r=".8" opacity="0.6"/><circle cx="223.0" cy="15.4" r=".8" opacity="0.4"/><circle cx="22.6" cy="39.5" r=".8" opacity="0.4"/><circle cx="439.5" cy="31.2" r=".8" opacity="0.2"/><circle cx="624.8" cy="62.8" r=".8" opacity="0.6"/><circle cx="645.6" cy="75.6" r=".8" opacity="0.4"/><circle cx="374.5" cy="128.8" r=".8" opacity="0.4"/><circle cx="402.7" cy="124.0" r=".8" opacity="0.6"/><circle cx="365.1" cy="86.2" r=".8" opacity="0.5"/><circle cx="171.1" cy="60.2" r=".8" opacity="0.6"/><circle cx="375.2" cy="109.7" r=".8" opacity="0.2"/><circle cx="299.0" cy="116.0" r=".8" opacity="0.2"/><circle cx="443.4" cy="126.4" r=".8" opacity="0.2"/></g>
+<circle cx="100" cy="140" r="52" fill="url(#p-mars)"/><circle cx="135" cy="104" r="22" fill="url(#p-flits)"/>
+<circle cx="620" cy="140" r="58" fill="url(#p-aarde)"/><path d="M590 110c14-8 26 2 34-6s20-4 24 6-8 18-18 16-12 10-24 6-22-14-16-22z" fill="#2c6b4a" opacity=".8"/>
+<path d="M140 100C260 10 470 10 572 104" fill="none" stroke="#93a1b0" stroke-dasharray="4 6"/>
+<path d="M198 58l3.5 -5.6000000000000005l7 -0.7000000000000001l4.2 4.8999999999999995l-2.8000000000000003 6.3l-7.700000000000001 1.4000000000000001z" fill="#6b5a4e" stroke="#93a1b0" stroke-width=".8"/>
+<path d="M350 34l5.0 -8.0l10 -1.0l6.0 7.0l-4.0 9.0l-11.0 2.0z" fill="#6b5a4e" stroke="#93a1b0" stroke-width=".8"/>
+<path d="M493 52l3.5 -5.6000000000000005l7 -0.7000000000000001l4.2 4.8999999999999995l-2.8000000000000003 6.3l-7.700000000000001 1.4000000000000001z" fill="#6b5a4e" stroke="#93a1b0" stroke-width=".8"/>
+<g fill="#4fd6c8"><circle cx="361.3" cy="33.7" r="1.2"/><circle cx="361.8" cy="32.8" r="1.2"/><circle cx="362.1" cy="35.9" r="1.2"/><circle cx="355.2" cy="30.5" r="1.2"/><circle cx="361.8" cy="37.7" r="1.2"/><circle cx="357.5" cy="33.7" r="1.2"/></g>
+<path d="M565 100l9 6-2-11z" fill="#93a1b0"/>
+<g font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">
+<text x="100" y="218" fill="#d9e0e8">1. inslag</text><text x="100" y="234" fill="#93a1b0" font-size="11">gesteente de ruimte in</text>
+<text x="360" y="82" fill="#d9e0e8">2. de reis</text><text x="360" y="98" fill="#93a1b0" font-size="11">microben diep in het gesteente</text><text x="360" y="114" fill="#93a1b0" font-size="11">beschermd tegen straling en kou</text>
+<text x="620" y="218" fill="#d9e0e8">3. landing</text><text x="620" y="234" fill="#93a1b0" font-size="11">als meteoriet op een nieuwe planeet</text>
+</g></svg>
+<figcaption>Lithopanspermie: leven dat met gesteente van planeet naar planeet reist. Dat stenen die reis maken, is zeker: op aarde zijn honderden meteorieten gevonden die van Mars komen.</figcaption></figure>
+
+Helemaal vergezocht is dat niet. Bewezen is dat stenen van Mars op aarde terechtkomen. En in 2007 overleefden
+beerdiertjes, millimeterkleine waterdiertjes, tien dagen in de open ruimte buiten een satelliet. In 1973
+gingen Francis Crick (een van de ontdekkers van de DNA-structuur) en Leslie Orgel nog een stap verder, met
+**gerichte panspermie**: misschien heeft een andere beschaving ooit bewust leven rondgestuurd. Bewijs is er
+niet. Maar het idee laat zien dat leven en beschavingen elkaar over enorme afstanden kunnen beïnvloeden. En
+het draait de vraag om: misschien zijn wij ooit degenen die leven naar andere planeten brengen.
+
+## Tachyonen: sneller dan het licht?
+Als je droomt van samenwerking met andere beschavingen, loop je tegen een harde grens aan: niets gaat
+sneller dan het licht. Op aarde merk je daar niets van, maar op kosmische schaal is zelfs het licht traag.
+
+<figure class="schema">
+<svg viewBox="0 0 720 274" role="img" aria-label="Hoe lang een signaal met de lichtsnelheid onderweg is: naar de Maan 1,3 seconde, naar Mars 3 tot 22 minuten, naar Voyager 1 ongeveer 23 uur, naar Proxima Centauri 4,2 jaar, naar het centrum van de melkweg 26.000 jaar en naar het Andromedastelsel 2,5 miljoen jaar">
+<g font-family="ui-monospace,monospace" font-size="12">
+<line x1="250.0" y1="30" x2="250.0" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="250.0" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">1 s</text>
+<line x1="312.0" y1="30" x2="312.0" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="312.0" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">1 min</text>
+<line x1="360.2" y1="30" x2="360.2" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="360.2" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">1 uur</text>
+<line x1="402.9" y1="30" x2="402.9" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="402.9" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">1 dag</text>
+<line x1="482.4" y1="30" x2="482.4" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="482.4" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">1 jaar</text>
+<line x1="575.4" y1="30" x2="575.4" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="575.4" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">1000 jaar</text>
+<line x1="668.3" y1="30" x2="668.3" y2="244" stroke="#93a1b0" stroke-opacity=".2"/><text x="668.3" y="22" fill="#93a1b0" text-anchor="middle" font-size="11">1 mln jaar</text>
+<text x="240" y="56" fill="#d9e0e8" text-anchor="end">Maan</text>
+<rect x="250" y="43" width="3.5" height="18" rx="3" fill="#8fd8ff" fill-opacity=".3" stroke="#8fd8ff"/>
+<text x="259.5" y="56" fill="#8fd8ff" text-anchor="start" font-size="11">1,3 seconde</text>
+<text x="240" y="90" fill="#d9e0e8" text-anchor="end">Mars</text>
+<rect x="250" y="77" width="96.7" height="18" rx="3" fill="#8fd8ff" fill-opacity=".3" stroke="#8fd8ff"/>
+<text x="352.7" y="90" fill="#8fd8ff" text-anchor="start" font-size="11">3 tot 22 minuten</text>
+<text x="240" y="124" fill="#d9e0e8" text-anchor="end">Voyager 1</text>
+<rect x="250" y="111" width="152.4" height="18" rx="3" fill="#8fd8ff" fill-opacity=".3" stroke="#8fd8ff"/>
+<text x="408.4" y="124" fill="#8fd8ff" text-anchor="start" font-size="11">≈ 23 uur</text>
+<text x="240" y="158" fill="#d9e0e8" text-anchor="end">Proxima Centauri</text>
+<rect x="250" y="145" width="251.8" height="18" rx="3" fill="#8fd8ff" fill-opacity=".3" stroke="#8fd8ff"/>
+<text x="507.8" y="158" fill="#8fd8ff" text-anchor="start" font-size="11">4,2 jaar</text>
+<text x="240" y="192" fill="#d9e0e8" text-anchor="end">centrum van de melkweg</text>
+<rect x="250" y="179" width="369.2" height="18" rx="3" fill="#8fd8ff" fill-opacity=".3" stroke="#8fd8ff"/>
+<text x="613.2" y="192" fill="#8fd8ff" text-anchor="end" font-size="11">26.000 jaar</text>
+<text x="240" y="226" fill="#d9e0e8" text-anchor="end">Andromedastelsel</text>
+<rect x="250" y="213" width="430.6" height="18" rx="3" fill="#8fd8ff" fill-opacity=".3" stroke="#8fd8ff"/>
+<text x="674.6" y="226" fill="#8fd8ff" text-anchor="end" font-size="11">2,5 miljoen jaar</text>
+<text x="250" y="259" fill="#93a1b0" font-size="11">enkele reis met de lichtsnelheid · logaritmische schaal</text>
+</g></svg>
+<figcaption>Zelfs met de lichtsnelheid is het heelal traag. Een vraag aan het Andromedastelsel en het antwoord terug kosten samen vijf miljoen jaar.</figcaption></figure>
+
+Daarom zijn natuurkundigen gaan nadenken over **tachyonen**. De naam komt van Gerald Feinberg, die er in 1967
+over schreef: hypothetische deeltjes die altijd sneller gaan dan het licht. In de relativiteitstheorie zouden
+ze een denkbeeldige massa hebben, en met tachyonen zou je in principe berichten naar het verleden kunnen
+sturen. Dat geeft paradoxen waar de meeste natuurkundigen niets van moeten hebben.
+
+Ze zijn ook nooit gevonden. In 2011 leek het OPERA-experiment neutrino's te meten die iets sneller dan het
+licht gingen, maar dat bleek uiteindelijk te komen door een slecht aangesloten glasvezelkabel. Toch vind ik
+het een prachtig voorbeeld van hoe wetenschap werkt: je durft te zoeken naar het onmogelijke, en je controleert
+het daarna net zo kritisch.
+
+## Van Planck tot het heelal
+Waar het licht de grens is voor de grootste afstanden, is **Planck** dat voor de kleinste. In 1899 stelde Max
+Planck natuurlijke eenheden voor die alleen afhangen van natuurconstanten, zoals de lichtsnelheid, de
+zwaartekrachtconstante en de constante van Planck. Daaruit volgt de **Plancklengte** van ongeveer
+$1{,}6 \cdot 10^{-35}$ meter en de **Plancktijd** van ongeveer $5{,}4 \cdot 10^{-44}$ seconde. Op die schaal
+schieten onze huidige theorieën tekort: om te weten wat daar gebeurt, moeten zwaartekracht en
+kwantummechanica samenkomen, en die theorie hebben we nog niet.
+
+<figure class="schema">
+<svg viewBox="0 0 720 230" role="img" aria-label="Logaritmische schaal van afmetingen: van de Plancklengte van 10 tot de min 35 meter via proton, atoom, mens, aarde, zon en melkweg tot het waarneembare heelal van ongeveer 10 tot de 27 meter. De mens zit ergens in het midden">
+<defs><linearGradient id="pl-balk" x1="0" x2="1"><stop offset="0" stop-color="#b28cff" stop-opacity=".6"/><stop offset=".55" stop-color="#4fd6c8" stop-opacity=".4"/><stop offset="1" stop-color="#ffb547" stop-opacity=".6"/></linearGradient></defs>
+<rect x="30" y="110" width="660" height="8" rx="4" fill="url(#pl-balk)"/>
+<g font-family="ui-monospace,monospace" font-size="11" text-anchor="middle">
+<text x="91.9" y="138" fill="#93a1b0">10⁻³⁰ m</text>
+<text x="195.0" y="138" fill="#93a1b0">10⁻²⁰ m</text>
+<text x="298.1" y="138" fill="#93a1b0">10⁻¹⁰ m</text>
+<text x="401.2" y="138" fill="#93a1b0">10⁰ m</text>
+<text x="504.4" y="138" fill="#93a1b0">10¹⁰ m</text>
+<text x="607.5" y="138" fill="#93a1b0">10²⁰ m</text>
+<line x1="42.4" y1="74" x2="42.4" y2="108" stroke="#b28cff" stroke-opacity=".6"/><circle cx="42.4" cy="114" r="3.5" fill="#b28cff"/><text x="42.4" y="56" fill="#b28cff" font-size="12">Plancklengte</text>
+<text x="42.4" y="70" fill="#93a1b0">1,6·10⁻³⁵ m</text>
+<line x1="246.6" y1="146" x2="246.6" y2="160" stroke="#d9e0e8" stroke-opacity=".6"/><circle cx="246.6" cy="114" r="3.5" fill="#d9e0e8"/><text x="246.6" y="176" fill="#d9e0e8" font-size="12">proton</text>
+<line x1="298.1" y1="74" x2="298.1" y2="108" stroke="#d9e0e8" stroke-opacity=".6"/><circle cx="298.1" cy="114" r="3.5" fill="#d9e0e8"/><text x="298.1" y="56" fill="#d9e0e8" font-size="12">atoom</text>
+<line x1="403.3" y1="146" x2="403.3" y2="160" stroke="#4fd6c8" stroke-opacity=".6"/><circle cx="403.3" cy="114" r="3.5" fill="#4fd6c8"/><text x="403.3" y="176" fill="#4fd6c8" font-size="12">mens</text>
+<line x1="474.5" y1="74" x2="474.5" y2="108" stroke="#d9e0e8" stroke-opacity=".6"/><circle cx="474.5" cy="114" r="3.5" fill="#d9e0e8"/><text x="474.5" y="56" fill="#d9e0e8" font-size="12">aarde</text>
+<line x1="495.1" y1="146" x2="495.1" y2="160" stroke="#d9e0e8" stroke-opacity=".6"/><circle cx="495.1" cy="114" r="3.5" fill="#d9e0e8"/><text x="495.1" y="176" fill="#d9e0e8" font-size="12">zon</text>
+<line x1="617.8" y1="74" x2="617.8" y2="108" stroke="#d9e0e8" stroke-opacity=".6"/><circle cx="617.8" cy="114" r="3.5" fill="#d9e0e8"/><text x="617.8" y="56" fill="#d9e0e8" font-size="12">melkweg</text>
+<line x1="678.7" y1="146" x2="678.7" y2="160" stroke="#ffb547" stroke-opacity=".6"/><circle cx="678.7" cy="114" r="3.5" fill="#ffb547"/><text x="678.7" y="176" fill="#ffb547" font-size="12">heelal</text>
+<text x="678.7" y="190" fill="#93a1b0">waarneembaar</text>
+<text x="360.0" y="22" fill="#d9e0e8" font-size="13">van de kleinste zinvolle lengte tot de rand van wat we kunnen zien</text>
+<text x="360.0" y="218" fill="#93a1b0">ruim 60 factoren van tien · tussen twee getallen op de as zit een factor 10 miljard</text>
+</g></svg>
+<figcaption>Van de Plancklengte tot het waarneembare heelal. Een mens zit, op deze schaal, verrassend dicht bij het midden.</figcaption></figure>
+
+De Kardashev-schaal kijkt naar buiten: hoeveel energie kun je benutten. Natuurkundige John Barrow bedacht in
+1998 een schaal die naar binnen kijkt: hoe klein zijn de dingen die een beschaving kan beheersen? Eerst
+voorwerpen op je eigen schaal, dan genen, moleculen, atomen, atoomkernen en elementaire deeltjes. Helemaal
+onderaan staat een beschaving die de structuur van ruimte en tijd zelf kan bewerken, rond de Plancklengte.
+Wij zitten ergens tussen moleculen en atomen. Ook in die richting is er dus nog een lange weg te gaan.
+
 ## Waarom AI voor mij geen gevaar is
 Veel mensen zien AI vooral als bedreiging. Ik zie het als een uitkomst. De natuurkunde staat de stap naar
 type 1 toe: zonne-energie, opslag, fusie, nieuwe materialen. Wat ontbreekt, is tempo. Er moet nog ontzettend
