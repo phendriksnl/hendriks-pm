@@ -3,6 +3,8 @@ titel = "Meshtastic-zonnenode in Sneek: bijdragen aan het LoRa-netwerk"
 kort = "Een Meshtastic-node op zonne-energie in de binnenstad van Sneek die berichten van anderen doorgeeft, met een eigen Rust-brug naar de Nederlandse meshkaart en Home Assistant."
 status = "Actief, draait sinds november 2026"
 url = "https://meshmap.net"
+afbeelding = "meshtastic-kaart.webp"
+alt = "De Meshtastic-zonnenode met antenne en zonnepaneel aan een beugel onder de dakrand"
 rol = "Opzet, configuratie en eigen brugsoftware"
 stack = ["Meshtastic", "LoRa 868 MHz", "Seeed SenseCAP Solar Node P1 Pro", "Rust", "Bluetooth LE", "MQTT", "Home Assistant"]
 domeinen = ["embedded", "infra"]
@@ -13,6 +15,11 @@ telemetrie van node naar node doorgeven, zonder telefoonnetwerk of internet. Hoe
 een bericht komt. Daarom hangt er bij mij in de binnenstad van Sneek een node buiten: de
 **"Sneek Binnenstad Solar ↑↓" (SNKS)**. Hij is bedoeld om bij te dragen aan het netwerk in de regio, niet alleen
 om zelf berichten te sturen.
+
+<figure class="foto">
+<img src="/img/meshtastic.webp" alt="De zonnenode hangt aan een beugel onder de dakrand, met uitzicht over de daken van de binnenstad van Sneek" width="900" height="1195" loading="lazy">
+<figcaption>De node onder de dakrand, boven de daken van de binnenstad.</figcaption>
+</figure>
 
 ## De node
 - **Hardware:** een Seeed SenseCAP Solar Node P1 Pro: LoRa-radio, accu en zonnepaneel in één behuizing. Hij

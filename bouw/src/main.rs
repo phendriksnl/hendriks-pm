@@ -107,10 +107,16 @@ struct ProjectKop {
     status: String,
     url: Option<String>,
     afbeelding: Option<String>,
+    /// Alt-tekst voor de afbeelding; standaard "Schermafbeelding van <titel>".
+    alt: Option<String>,
     rol: Option<String>,
     stack: Vec<String>,
     domeinen: Vec<String>,
     scene: String,
+}
+
+fn alt_tekst(k: &ProjectKop) -> String {
+    k.alt.clone().unwrap_or_else(|| format!("Schermafbeelding van {}", k.titel))
 }
 
 struct Project {
@@ -461,7 +467,7 @@ fn projectkaart(c: &Ctx, p: &Project) -> String {
         .kop
         .afbeelding
         .as_ref()
-        .map(|a| format!("<img src=\"/img/{a}\" alt=\"Schermafbeelding van {}\" loading=\"lazy\" width=\"640\" height=\"360\">", esc(&p.kop.titel)))
+        .map(|a| format!("<img src=\"/img/{a}\" alt=\"{}\" loading=\"lazy\" width=\"640\" height=\"360\">", esc(&alt_tekst(&p.kop))))
         .unwrap_or_else(|| {
             let regels: String = p.kop.stack.iter().take(5).map(|s| format!("<span>{}</span>", esc(s))).collect();
             format!("<div class=\"kaart-schema\" aria-hidden=\"true\">{regels}</div>")
@@ -790,7 +796,7 @@ fn project_pagina(c: &Ctx, p: &Project) -> String {
         .afbeelding
         .as_ref()
         .map(|a| {
-            let img = format!("<img src=\"/img/{a}\" alt=\"Schermafbeelding van {}\" width=\"1280\" height=\"720\">", esc(&k.titel));
+            let img = format!("<img src=\"/img/{a}\" alt=\"{}\" width=\"1280\" height=\"720\">", esc(&alt_tekst(k)));
             match &k.url {
                 Some(u) => format!("<figure class=\"voorbeeld\"><a href=\"{u}\">{img}</a><figcaption>Live: <a href=\"{u}\">{u}</a></figcaption></figure>"),
                 None => format!("<figure class=\"voorbeeld\">{img}</figure>"),
