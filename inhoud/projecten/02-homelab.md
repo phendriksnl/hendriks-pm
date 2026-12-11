@@ -2,7 +2,7 @@
 titel = "Gedistribueerde edge- & 10-inch DIN-rail-homelab"
 kort = "Een eigen multi-site infrastructuur met industriële controllers, 5G-failover, noodstroom en declaratief beheer."
 status = "Actief, doorlopende R&D"
-stack = ["NixOS", "Proxmox", "M5Stack CoreMP135", "StamPLC", "Linux", "5G-failover", "APC Back-UPS", "Zenoh", "Home Assistant"]
+stack = ["NixOS", "Proxmox", "ZeroTier", "M5Stack CoreMP135", "StamPLC", "Linux", "5G-failover", "APC Back-UPS", "Zenoh", "Home Assistant"]
 domeinen = ["infra", "embedded", "architectuur"]
 scene = "raster"
 +++
@@ -20,5 +20,8 @@ DIN-rail-rackomgeving.
   gaan kruiselings tussen de locaties.
 - **Domotica en radio:** Home Assistant met Zigbee en Thread/Matter, een WebSDR en Meshtastic-nodes, allemaal
   aangesloten op dezelfde Zenoh/MQTT-bus.
+
+Hoe de locaties samen één netwerk vormen (ZeroTier, DNS, single sign-on, back-ups) staat in
+[Mijn netwerk: drie locaties, één overlay](/blog/netwerk-drie-locaties/).
 
 Deze website draait er zelf ook op: zie de System Inspector (toets **I**) voor het pad van bron tot browser.

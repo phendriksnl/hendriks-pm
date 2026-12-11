@@ -245,3 +245,8 @@ body.showcase .kop { background: rgba(7, 9, 12, .35); }
 }
 .kaart-schema span::before { content: "▸ "; color: var(--amber); }
 .kaart-schema span:first-child { font-size: 1.05rem; color: #fff; }
+.proza figure.schema { margin: 1.6em 0; padding: 1rem; background: var(--paneel); border: 1px solid var(--paneel-rand); border-radius: 8px; }
+.proza figure.schema svg { display: block; width: 100%; height: auto; }
+.proza figure.schema figcaption { color: var(--zacht); font-size: .9rem; margin-top: .6rem; }
+@media (max-width: 600px) { .proza figure.schema { overflow-x: auto; } .proza figure.schema svg { min-width: 600px; } }
+.artikel > * { min-width: 0; }
