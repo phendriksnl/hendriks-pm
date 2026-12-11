@@ -975,15 +975,16 @@ fn post_pagina(c: &Ctx, p: &Post) -> String {
 }
 
 fn lab_index(c: &Ctx) -> String {
-    let inhoud = r#"<section class="blok" data-scene="waterval"><div class="paneel"><h1>Lab</h1><p class="lead">Kleine, werkende experimenten die in je browser draaien. Geschreven in Rust, gecompileerd naar WebAssembly.</p>
-<ul class="posts"><li><article><p class="meta">Rust · WebAssembly · DSP</p><h3><a href="/lab/flex/">FLEX-zender en -ontvanger</a></h3><p>Typ een P2000-achtig bericht, kies hoeveel ruis er op de lucht zit en kijk hoe de ontvanger het bericht uit de waterval terughaalt, inclusief foutcorrectie.</p></article></li></ul>
+    let inhoud = r#"<section class="blok" data-scene="waterval"><div class="paneel"><h1>Lab</h1><p class="lead">Kleine, werkende experimenten die in je browser draaien, met de uitleg erbij.</p>
+<ul class="posts"><li><article><p class="meta">Rust · WebAssembly · DSP</p><h3><a href="/lab/flex/">FLEX-zender en -ontvanger</a></h3><p>Typ een P2000-achtig bericht, kies hoeveel ruis er op de lucht zit en kijk hoe de ontvanger het bericht uit de waterval terughaalt, inclusief foutcorrectie.</p></article></li>
+<li><article><p class="meta">JavaScript · Canvas · Robotica</p><h3><a href="/lab/ik/">Inverse kinematica: CCD en FABRIK</a></h3><p>Sleep het doel en kijk hoe een robotarm het volgt. Vergelijk twee klassieke algoritmes naast elkaar, of loop ze stap voor stap door.</p></article></li></ul>
 <p>Ook leuk: druk op <kbd>S</kbd> voor de showcase-modus met alle achtergrondeffecten, of op <kbd>I</kbd> voor de System Inspector.</p></div></section>"#;
     pagina(
         c,
         &Meta {
             pad: "/lab/",
             titel: format!("Lab | {}", c.site.naam),
-            beschrijving: "Werkende experimenten in Rust en WebAssembly van Patrick Hendriks.".into(),
+            beschrijving: "Werkende experimenten van Patrick Hendriks: een FLEX-ontvanger in Rust/WebAssembly en inverse kinematica met CCD en FABRIK.".into(),
             scene: "waterval",
             soort: "website",
             jsonld: vec![],
@@ -1044,6 +1045,49 @@ fn lab_flex(c: &Ctx) -> String {
 }
 
 /// Vervangt $…$ in een stuk HTML door MathML (voor de handgeschreven labpagina).
+fn lab_ik(c: &Ctx) -> String {
+    let uitleg = markdown(include_str!("../../inhoud/lab/ik.md"));
+    let inhoud = format!(
+        r##"<article class="artikel lab" data-scene="raster">
+<header class="paneel">
+  <p class="meta"><a href="/lab/">Lab</a> / Robotica · Algoritmes</p>
+  <h1>Inverse kinematica: CCD en FABRIK</h1>
+  <p class="lead">Hoe weet een robotarm welke hoeken zijn gewrichten moeten aannemen om een punt te raken? Sleep het doel en kijk hoe twee klassieke algoritmes het oplossen, naast elkaar of stap voor stap.</p>
+</header>
+<section class="paneel ik-paneel" aria-labelledby="proef" hidden>
+  <h2 id="proef">Proberen</h2>
+  <div class="ik-bediening">
+    <label>Algoritme <select id="ik-algo"><option value="beide">Beide naast elkaar</option><option value="ccd">CCD</option><option value="fabrik">FABRIK</option></select></label>
+    <label>Segmenten <output id="ik-segmenten-uit">4</output><input type="range" id="ik-segmenten" min="2" max="8" value="4"></label>
+    <label>Max. iteraties <output id="ik-iter-uit">20</output><input type="range" id="ik-iter" min="1" max="50" value="20"></label>
+    <label class="vink"><input type="checkbox" id="ik-stapmodus"> Stapmodus</label>
+    <div class="ik-knoppen"><button type="button" class="knop primair" id="ik-stap" hidden>Volgende stap</button> <button type="button" class="knop" id="ik-ronde" hidden>Hele iteratie</button> <button type="button" class="knop" id="ik-reset">Arm terugzetten</button></div>
+  </div>
+  <canvas id="ik-doek" width="720" height="440" tabindex="0" aria-label="Robotarm met doel. Sleep of klik om het doel te verplaatsen, of gebruik de pijltjestoetsen."></canvas>
+  <div class="ik-stats" id="ik-stats" aria-live="polite"></div>
+  <p class="ik-uitleg" id="ik-uitleg"></p>
+</section>
+<noscript><section class="paneel"><p>Voor de interactieve arm is JavaScript nodig. De uitleg hieronder werkt ook zonder.</p></section></noscript>
+<section class="paneel proza">
+{uitleg}
+</section>
+</article>"##
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: "/lab/ik/",
+            titel: format!("Inverse kinematica met CCD en FABRIK | {}", c.site.naam),
+            beschrijving: "Interactieve uitleg van inverse kinematica: een robotarm in je browser, opgelost met CCD en FABRIK, naast elkaar of stap voor stap.".into(),
+            scene: "raster",
+            soort: "article",
+            jsonld: vec![],
+            extra_js: &["js/lab-ik.js"],
+        },
+        &inhoud,
+    )
+}
+
 fn markdown_wiskunde(html: &str) -> String {
     let mut o = String::new();
     let mut rest = html;
@@ -1175,7 +1219,7 @@ fn main() {
     let domeinen = site.domein.iter().map(|d| (d.id.clone(), d.clone())).collect();
     let c = Ctx { site: &site, versies, domeinen };
 
-    let mut paden: Vec<String> = vec!["/".into(), "/cv/".into(), "/projecten/".into(), "/publicaties/".into(), "/blog/".into(), "/lab/".into(), "/lab/flex/".into()];
+    let mut paden: Vec<String> = vec!["/".into(), "/cv/".into(), "/projecten/".into(), "/publicaties/".into(), "/blog/".into(), "/lab/".into(), "/lab/flex/".into(), "/lab/ik/".into()];
     schrijf(&dist, "/", &home(&c, &cv, &projecten, &posts));
     schrijf(&dist, "/cv/", &cv_pagina(&c, &cv));
     schrijf(&dist, "/projecten/", &projecten_index(&c, &projecten));
@@ -1194,6 +1238,7 @@ fn main() {
     schrijf(&dist, "/blog/feed.xml", &feed(&c, &posts));
     schrijf(&dist, "/lab/", &lab_index(&c));
     schrijf(&dist, "/lab/flex/", &lab_flex(&c));
+    schrijf(&dist, "/lab/ik/", &lab_ik(&c));
     schrijf(&dist, "/404.html", &niet_gevonden(&c));
     let mut sitemap = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
     for p in &paden {

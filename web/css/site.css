@@ -258,3 +258,18 @@ body.showcase .kop { background: rgba(7, 9, 12, .35); }
 .cv-kop .portret { width: 7.5rem; height: 7.5rem; }
 @media (max-width: 600px) { .portret { width: 6.5rem; height: 6.5rem; margin-left: 1rem; } }
 @media print { .cv-kop .portret { width: 3cm; height: 3cm; box-shadow: none; border: 0; } }
+.ik-bediening { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .8rem 1.2rem; align-items: end; margin-bottom: 1rem; }
+.ik-bediening label { display: grid; gap: .25rem; font-size: .9rem; color: var(--zacht); }
+.ik-bediening label.vink { display: flex; align-items: center; gap: .5rem; }
+.ik-bediening select { font: .95rem var(--sans); padding: .45rem .6rem; background: #05070a; color: #fff; border: 1px solid var(--paneel-rand); border-radius: 6px; }
+.ik-bediening input[type=range] { accent-color: var(--amber); }
+.ik-bediening output { color: var(--amber); font-family: var(--mono); }
+.ik-knoppen { grid-column: 1 / -1; display: flex; gap: .5rem; flex-wrap: wrap; }
+#ik-doek { width: 100%; height: auto; aspect-ratio: 720 / 440; display: block; background: #020305; border: 1px solid var(--paneel-rand); border-radius: 6px; touch-action: none; cursor: crosshair; }
+#ik-doek:focus-visible { outline: 2px solid var(--cyaan); outline-offset: 2px; }
+.ik-stats { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: .8rem; }
+.ik-stat { flex: 1 1 14rem; display: grid; gap: .1rem; padding: .6rem .8rem; border: 1px solid var(--paneel-rand); border-left: 3px solid var(--k); border-radius: 6px; font: .85rem var(--mono); color: var(--zacht); }
+.ik-stat strong { color: var(--k); font-family: var(--sans); font-size: 1rem; }
+.ik-uitleg { min-height: 3em; color: var(--tekst); font-size: .95rem; }
+.proza p:has(> math[display="block"]), .proza li:has(math[display="block"]) { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.ik-knoppen [hidden] { display: none; }
