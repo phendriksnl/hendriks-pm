@@ -56,6 +56,7 @@ doel. Anders doe je per iteratie twee halen.
 - **Meer segmenten:** het doel bereiken wordt makkelijker, maar de houding minder voorspelbaar. Dat is precies
   waarom echte robots extra regels krijgen, zoals limieten, een voorkeurshouding en het vermijden van botsingen.
 
-Inverse kinematica is een van de onderwerpen waarin ik les heb gegeven, naast onder meer programmeren,
-microcontrollers (STM32) en PLC's van Siemens. Deze pagina laat zien hoe ik zo'n onderwerp uitleg: eerst het idee
-en de wiskunde, dan zelf aan de arm trekken tot het klikt.
+Inverse kinematica gaf ik vooral in het vak robotica, waarin we ook met ROS 2 werkten en leerden omgaan met
+lidar, mmWave-radar, point clouds en SLAM. Daarover gaat [Robotica: lidar, radar, point clouds en
+SLAM](/lab/robotica/). Deze pagina laat zien hoe ik zo'n onderwerp uitleg: eerst het idee en de wiskunde, dan
+zelf aan de arm trekken tot het klikt.

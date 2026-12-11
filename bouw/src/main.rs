@@ -977,7 +977,8 @@ fn post_pagina(c: &Ctx, p: &Post) -> String {
 fn lab_index(c: &Ctx) -> String {
     let inhoud = r#"<section class="blok" data-scene="waterval"><div class="paneel"><h1>Lab</h1><p class="lead">Kleine, werkende experimenten die in je browser draaien, met de uitleg erbij.</p>
 <ul class="posts"><li><article><p class="meta">Rust · WebAssembly · DSP</p><h3><a href="/lab/flex/">FLEX-zender en -ontvanger</a></h3><p>Typ een P2000-achtig bericht, kies hoeveel ruis er op de lucht zit en kijk hoe de ontvanger het bericht uit de waterval terughaalt, inclusief foutcorrectie.</p></article></li>
-<li><article><p class="meta">JavaScript · Canvas · Robotica</p><h3><a href="/lab/ik/">Inverse kinematica: CCD en FABRIK</a></h3><p>Sleep het doel en kijk hoe een robotarm het volgt. Vergelijk twee klassieke algoritmes naast elkaar, of loop ze stap voor stap door.</p></article></li></ul>
+<li><article><p class="meta">JavaScript · Canvas · Robotica</p><h3><a href="/lab/ik/">Inverse kinematica: CCD en FABRIK</a></h3><p>Sleep het doel en kijk hoe een robotarm het volgt. Vergelijk twee klassieke algoritmes naast elkaar, of loop ze stap voor stap door.</p></article></li>
+<li><article><p class="meta">ROS 2 · Lidar · Radar · SLAM</p><h3><a href="/lab/robotica/">Robotica: lidar, radar, point clouds en SLAM</a></h3><p>Een robot die zelf een kaart maakt, een mmWave-radar met range-Doppler-kaart en een 3D point cloud die je met RANSAC en clustering tot objecten terugbrengt.</p></article></li></ul>
 <p>Ook leuk: druk op <kbd>S</kbd> voor de showcase-modus met alle achtergrondeffecten, of op <kbd>I</kbd> voor de System Inspector.</p></div></section>"#;
     pagina(
         c,
@@ -1083,6 +1084,75 @@ fn lab_ik(c: &Ctx) -> String {
             soort: "article",
             jsonld: vec![],
             extra_js: &["js/lab-ik.js"],
+        },
+        &inhoud,
+    )
+}
+
+fn lab_robotica(c: &Ctx) -> String {
+    const LIDAR: &str = r##"<div class="lab-widget" id="w-lidar">
+  <div class="ik-bediening">
+    <label>Odometriefout <output id="slam-odo-uit">60 %</output><input type="range" id="slam-odo" min="0" max="100" value="60"></label>
+    <label>Lidarruis <output id="slam-ruis-uit">2 cm</output><input type="range" id="slam-ruis" min="0" max="8" value="2"></label>
+    <label>Snelheid <select id="slam-snel"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
+    <label class="vink"><input type="checkbox" id="slam-icp" checked> Scan matching (ICP)</label>
+    <div class="ik-knoppen"><button type="button" class="knop primair" id="slam-speel">Pauze</button> <button type="button" class="knop" id="slam-reset">Opnieuw</button></div>
+  </div>
+  <div class="duo">
+    <figure><canvas id="slam-echt" width="600" height="360" aria-label="De werkelijke plattegrond met de robot en zijn lidarstralen"></canvas><figcaption>Werkelijkheid: muren, de robot (wit) en zijn lidar-scan.</figcaption></figure>
+    <figure><canvas id="slam-kaart" width="600" height="360" aria-label="De kaart die de robot zelf opbouwt, met zijn geschatte route"></canvas><figcaption>Wat de robot weet: occupancy grid, geschatte route (oranje) en de echte route (gestippeld).</figcaption></figure>
+  </div>
+  <p class="ik-stats lab-stats" id="slam-stats" aria-live="off"></p>
+</div>"##;
+    const RADAR: &str = r##"<div class="lab-widget" id="w-radar">
+  <div class="ik-bediening">
+    <label>Bandbreedte <output id="radar-bw-uit">1 GHz</output><input type="range" id="radar-bw" min="0.5" max="4" step="0.1" value="1"></label>
+    <label>Doel A: afstand <output id="radar-ra-uit">10 m</output><input type="range" id="radar-ra" min="0.5" max="40" step="0.05" value="10"></label>
+    <label>Doel A: snelheid <output id="radar-va-uit">2 m/s</output><input type="range" id="radar-va" min="-12" max="12" step="0.1" value="2"></label>
+    <label class="vink"><input type="checkbox" id="radar-tb"> Doel B</label>
+    <label>Doel B: afstand <output id="radar-rb-uit">10,1 m</output><input type="range" id="radar-rb" min="0.5" max="40" step="0.05" value="10.1"></label>
+    <label>Doel B: snelheid <output id="radar-vb-uit">2 m/s</output><input type="range" id="radar-vb" min="-12" max="12" step="0.1" value="2"></label>
+  </div>
+  <figure><canvas id="radar-chirp" width="720" height="170" aria-label="Frequentie van de zender en de echo door de tijd"></canvas><figcaption>Chirps: de zender (oranje) en de echo (blauwgroen). Het verschil is de beatfrequentie.</figcaption></figure>
+  <figure><canvas id="radar-rd" width="720" height="300" aria-label="Range-Doppler-kaart: afstand horizontaal, snelheid verticaal"></canvas><figcaption>Range-Doppler-kaart uit 64 chirps van 256 samples (2D-FFT met Hann-venster). Positieve snelheid = van de radar af.</figcaption></figure>
+  <div class="radar-info" id="radar-info" aria-live="polite"></div>
+</div>"##;
+    const WOLK: &str = r##"<div class="lab-widget" id="w-wolk">
+  <div class="ik-bediening">
+    <label class="vink"><input type="checkbox" id="wolk-voxel"> 1. Voxel-filter (10 cm)</label>
+    <label class="vink"><input type="checkbox" id="wolk-grond"> 2. Grond eruit (RANSAC)</label>
+    <label class="vink"><input type="checkbox" id="wolk-cluster"> 3. Clusteren</label>
+  </div>
+  <figure><canvas id="wolk-doek" width="720" height="420" tabindex="0" aria-label="3D point cloud van een 16-laags lidar; sleep om te draaien"></canvas><figcaption>Een 16-laags lidar (±15°, 0,4° stap) in een ruimte met een kist, een busje, een kast, een persoon en een ton. Kleur = hoogte.</figcaption></figure>
+  <p class="ik-stats lab-stats" id="wolk-stats"></p>
+</div>"##;
+    let uitleg = markdown(include_str!("../../inhoud/lab/robotica.md"))
+        .replace("<!--LIDAR-->", LIDAR)
+        .replace("<!--RADAR-->", RADAR)
+        .replace("<!--WOLK-->", WOLK);
+    let inhoud = format!(
+        r##"<article class="artikel lab" data-scene="netwerk">
+<header class="paneel">
+  <p class="meta"><a href="/lab/">Lab</a> / ROS 2 · Lidar · Radar · SLAM</p>
+  <h1>Robotica: lidar, radar, point clouds en SLAM</h1>
+  <p class="lead">Hoe een robot ziet, weet waar hij is en een kaart maakt. Met drie werkende visualisaties: een robot die zelf een kaart bouwt, een mmWave-radar en een 3D point cloud.</p>
+</header>
+<noscript><section class="paneel"><p>De visualisaties hebben JavaScript nodig; de uitleg werkt ook zonder.</p></section></noscript>
+<section class="paneel proza robotica">
+{uitleg}
+</section>
+</article>"##
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: "/lab/robotica/",
+            titel: format!("Robotica: lidar, radar, point clouds en SLAM | {}", c.site.naam),
+            beschrijving: "Interactieve uitleg over ROS 2, lidar, SLAM met ICP en occupancy grid, FMCW-mmWave-radar met range-Doppler-kaart en point-cloudverwerking met voxel-filter, RANSAC en clustering.".into(),
+            scene: "netwerk",
+            soort: "article",
+            jsonld: vec![],
+            extra_js: &["js/lab-slam.js", "js/lab-radar.js", "js/lab-wolk.js"],
         },
         &inhoud,
     )
@@ -1219,7 +1289,7 @@ fn main() {
     let domeinen = site.domein.iter().map(|d| (d.id.clone(), d.clone())).collect();
     let c = Ctx { site: &site, versies, domeinen };
 
-    let mut paden: Vec<String> = vec!["/".into(), "/cv/".into(), "/projecten/".into(), "/publicaties/".into(), "/blog/".into(), "/lab/".into(), "/lab/flex/".into(), "/lab/ik/".into()];
+    let mut paden: Vec<String> = vec!["/".into(), "/cv/".into(), "/projecten/".into(), "/publicaties/".into(), "/blog/".into(), "/lab/".into(), "/lab/flex/".into(), "/lab/ik/".into(), "/lab/robotica/".into()];
     schrijf(&dist, "/", &home(&c, &cv, &projecten, &posts));
     schrijf(&dist, "/cv/", &cv_pagina(&c, &cv));
     schrijf(&dist, "/projecten/", &projecten_index(&c, &projecten));
@@ -1239,6 +1309,7 @@ fn main() {
     schrijf(&dist, "/lab/", &lab_index(&c));
     schrijf(&dist, "/lab/flex/", &lab_flex(&c));
     schrijf(&dist, "/lab/ik/", &lab_ik(&c));
+    schrijf(&dist, "/lab/robotica/", &lab_robotica(&c));
     schrijf(&dist, "/404.html", &niet_gevonden(&c));
     let mut sitemap = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
     for p in &paden {

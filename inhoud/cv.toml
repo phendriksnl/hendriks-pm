@@ -30,8 +30,8 @@ plaats = "Amsterdam"
 van = "2018-08"
 tot = "2022-11"
 domeinen = ["architectuur", "onderwijs"]
-tags = ["Systeemarchitectuur", "CERN / ALICE", "Requirements Engineering", "Onderwijs", "Programmeren", "STM32", "Siemens PLC", "Inverse kinematica", "Scrum"]
-tekst = "Lesgegeven in onder meer programmeren, programmeren van microcontrollers (STM32), PLC-programmering met Siemens en inverse kinematica. Daarnaast technisch projectleiderschap voor het ALICE Bookkeeping-systeem (Jiskefet) voor CERN (Genève). Verantwoordelijk voor requirements-analyse (IEEE Std 830), systeemarchitectuur (OpenAPI/REST, datamodel, deployment-inrichting en duurzaamheid tot LHC Run 4 / 2029) en de aansturing van opeenvolgende internationale studententeams (Amsterdam en Moscow Polytechnic University)."
+tags = ["Systeemarchitectuur", "CERN / ALICE", "Requirements Engineering", "Onderwijs", "Programmeren", "STM32", "Siemens PLC", "Robotica", "ROS 2", "SLAM", "Scrum"]
+tekst = "Lesgegeven in onder meer programmeren, programmeren van microcontrollers (STM32) en PLC-programmering met Siemens, en het vak robotica: ROS 2, inverse kinematica, lidar, mmWave-radar, point clouds en SLAM. Daarnaast technisch projectleiderschap voor het ALICE Bookkeeping-systeem (Jiskefet) voor CERN (Genève). Verantwoordelijk voor requirements-analyse (IEEE Std 830), systeemarchitectuur (OpenAPI/REST, datamodel, deployment-inrichting en duurzaamheid tot LHC Run 4 / 2029) en de aansturing van opeenvolgende internationale studententeams (Amsterdam en Moscow Polytechnic University)."
 project = "jiskefet"
 
 [[werk]]
