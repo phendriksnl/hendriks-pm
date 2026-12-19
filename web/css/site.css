@@ -320,3 +320,106 @@ body.showcase .kop { background: rgba(7, 9, 12, .35); }
   .cv-kort-lijst li { grid-template-columns: 1fr; }
 }
 @media print { .cv-links { display: none; } }
+
+/* Uitgebreid CV: citaat, navigatie, persoonlijkheid, oplossingen & projecten */
+.cv-citaat {
+  margin: .75rem 0 .85rem;
+  padding: .55rem .95rem;
+  border-left: 3px solid var(--amber);
+  background: rgba(255, 181, 71, 0.06);
+  color: #fff;
+  font-style: italic;
+  font-size: 1.02rem;
+  border-radius: 0 6px 6px 0;
+  max-width: 52rem;
+}
+.profiel-links { margin-top: .85rem; margin-bottom: 0; }
+.cv-nav { display: flex; flex-wrap: wrap; gap: .42rem; margin-top: .95rem; padding-top: .85rem; border-top: 1px solid var(--paneel-rand); }
+.cv-nav a {
+  font-family: var(--mono);
+  font-size: .78rem;
+  color: var(--zacht);
+  text-decoration: none;
+  padding: .24rem .62rem;
+  border-radius: 999px;
+  border: 1px solid var(--paneel-rand);
+  background: rgba(255, 255, 255, 0.03);
+}
+.cv-nav a:hover { color: var(--amber); border-color: var(--amber); }
+
+.persoon-intro p { max-width: 68ch; margin: 0 0 .7rem; }
+.persoon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr)); gap: .85rem; margin-top: 1rem; }
+.persoon-kaart {
+  background: rgba(2, 5, 9, 0.55);
+  border: 1px solid var(--paneel-rand);
+  border-top: 2px solid var(--cyaan);
+  border-radius: 8px;
+  padding: .95rem 1.05rem;
+}
+.persoon-kaart h3 { margin: 0 0 .35rem; font-size: .95rem; color: var(--amber); font-family: var(--mono); }
+.persoon-kaart p { margin: 0; font-size: .9rem; color: var(--tekst); }
+
+.oplossing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .95rem; margin-top: .95rem; }
+.oplossing-kaart {
+  background: rgba(2, 5, 9, 0.55);
+  border: 1px solid var(--paneel-rand);
+  border-left: 3px solid var(--amber);
+  border-radius: 8px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+.oplossing-kaart[hidden] { display: none; }
+.oplossing-dom { margin: 0; color: var(--cyaan); font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; }
+.oplossing-kaart h3 { margin: 0; font-size: 1.04rem; color: #fff; }
+.oplossing-kaart p { margin: 0; font-size: .9rem; color: #cfd8e1; }
+.oplossing-vraag { color: var(--zacht) !important; }
+.oplossing-links { margin-top: auto; padding-top: .45rem; display: flex; flex-wrap: wrap; gap: .35rem .8rem; font-family: var(--mono); font-size: .8rem; }
+
+.cv-proj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin-top: 1rem; }
+.cv-proj-kaart {
+  background: rgba(2, 5, 9, 0.55);
+  border: 1px solid var(--paneel-rand);
+  border-radius: 8px;
+  padding: .95rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+.cv-proj-kaart[hidden] { display: none; }
+.cv-proj-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .35rem .6rem; }
+.cv-status {
+  font-family: var(--mono);
+  font-size: .7rem;
+  padding: .12rem .48rem;
+  border-radius: 4px;
+  border: 1px solid var(--paneel-rand);
+  color: var(--zacht);
+}
+.cv-status.status-actief { border-color: rgba(61, 214, 140, 0.45); color: #3dd68c; background: rgba(61, 214, 140, 0.08); }
+.cv-status.status-rd { border-color: rgba(255, 181, 71, 0.45); color: var(--amber); background: rgba(255, 181, 71, 0.08); }
+.cv-status.status-afgerond { border-color: rgba(79, 214, 200, 0.4); color: var(--cyaan); background: rgba(79, 214, 200, 0.07); }
+.cv-proj-kaart h3 { margin: 0; font-size: 1rem; }
+.cv-proj-kaart h3 a { color: #fff; text-decoration: none; }
+.cv-proj-kaart h3 a:hover { color: var(--amber); text-decoration: underline; }
+.cv-proj-kaart p { margin: 0; font-size: .88rem; color: #cfd8e1; }
+.cv-proj-kaart .chips { margin-top: .15rem; }
+.cv-proj-links { margin-top: auto; padding-top: .45rem; display: flex; flex-wrap: wrap; gap: .35rem .85rem; font-family: var(--mono); font-size: .8rem; }
+
+@media (max-width: 780px) {
+  .oplossing-grid, .cv-proj-grid { grid-template-columns: 1fr; }
+}
+@media print {
+  .cv-nav { display: none; }
+  .cv-citaat { background: #f4f4f4 !important; color: #111 !important; border-left-color: #333 !important; }
+  .persoon-kaart, .oplossing-kaart, .cv-proj-kaart {
+    background: #fff !important;
+    border: 1px solid #bbb !important;
+    color: #111 !important;
+    break-inside: avoid;
+  }
+  .cv-proj-kaart[hidden], .oplossing-kaart[hidden] { display: flex !important; }
+  .cv-status { border-color: #666 !important; color: #111 !important; background: #fff !important; }
+  .oplossing-dom, .persoon-kaart h3, .cv-proj-kaart h3 a { color: #000 !important; }
+}

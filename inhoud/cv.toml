@@ -126,3 +126,68 @@ jaar = "2020"
 conferentie = "CHEP 2019 (24th International Conference on Computing in High Energy and Nuclear Physics, Adelaide)"
 doi = "10.1051/epjconf/202024504023"
 bijdrage = "Projectcoördinatie namens de Hogeschool van Amsterdam, requirements-engineering (IEEE Std 830), systeemarchitectuur, datamodellering en begeleiding van internationale studententeams."
+[persoon]
+citaat = "Fascinatie voor radiografie, hou ervan om diep in materie te duiken. Professioneel eigenwijs. Analytisch sterk."
+intro = """
+Ik ben op mijn best op het snijvlak waar een fysiek signaal, een machine of een netwerk samenkomt met heldere software. Of het nu om een radiosignaal op 169,65 MHz gaat, een Siemens PLC in een productielijn, een armv7-edgekastje of een langetermijn-architectuur voor CERN: ik wil eerst het hele systeem doorgronden voordat ik de eerste regel code of configuratie schrijf.
+
+Daarbij blijf ik nuchter en pragmatisch. Ik bouw graag dingen die klein, inzichtelijk en jaren later nog te onderhouden zijn — zonder onnodige lagen of hype. Tegelijk deel ik wat ik leer graag in begrijpelijke taal, met tastbare demo's, duidelijke documentatie en aandacht voor de mensen die er elke dag mee moeten werken.
+"""
+
+[[persoon.kenmerk]]
+titel = "Dromer-denker-doener"
+tekst = "Ik zie snel het grote plaatje en durf verder vooruit te denken, maar maak het meteen concreet met een werkend prototype of een heldere proof-of-concept."
+
+[[persoon.kenmerk]]
+titel = "Eerst het geheel, dan de details"
+tekst = "Voordat ik iets oplos breng ik de keten in kaart: hardware, netwerk, datastroom, veiligheid en beheer. Dat voorkomt lapwerk en verrassingen achteraf."
+
+[[persoon.kenmerk]]
+titel = "Professioneel eigenwijs & nuchter"
+tekst = "Ik stel kritische vragen wanneer een aanpak onnodig ingewikkeld is — met respect voor bestaande systemen en altijd gericht op een eenvoudigere, betrouwbaardere oplossing."
+
+[[persoon.kenmerk]]
+titel = "Autodidactisch & deelbaar"
+tekst = "Nieuwe techniek (van RF/DSP en Zenoh tot NixOS en Rust/WASM) maak ik mij snel eigen door het echt te bouwen, en ik leg keuzes helder vast zodat collega's en klanten erop door kunnen."
+
+[[oplossing]]
+titel = "Legacy apparatuur & sensoren simpel op één open databus"
+domein = "architectuur"
+vraagstuk = "Weegcellen, oude PLC-registers, /sys-sensoren en losse logs praten elk hun eigen taal — en per sensor maatwerk schrijven is duur en kwetsbaar."
+aanpak = "Ik zet één lichte statische binary + een paar regels config.toml tussen het apparaat en een open bus (Eclipse Zenoh / Prometheus / MQTT). Bestaande regelingen en safety blijven ongemoeid."
+projecten = ["wiegers-scada-zenoh", "minethius", "p2000"]
+
+[[oplossing]]
+titel = "Rustige, snelle operator- & statusschermen (HMI / UI)"
+domein = "software"
+vraagstuk = "Drukke dashboards vol knipperende kleuren leiden af, en zware browserstapels draaien traag op compacte panel-PC's of kleine displays."
+aanpak = "ISA-101 principe (rustig als alles goed gaat, direct zichtbaar bij afwijking), gebouwd in Rust/WASM of direct op de Linux-framebuffer (/dev/fb0) en kleine statusdisplays — uit één overzichtelijke codebase."
+projecten = ["wiegers-scada-zenoh", "vertoon", "ledblok"]
+
+[[oplossing]]
+titel = "Veilige multi-site netwerken & reproduceerbaar beheer"
+domein = "infra"
+vraagstuk = "Losse klant-VPN's, subnetconflicten, handmatig ingerichte servers en drift maken remote ondersteuning en herstel na jaren foutgevoelig."
+aanpak = "Eén versleutelde ZeroTier-overlay (nul open poorten), declaratieve NixOS-configuratie in Git, kruislingse ZFS-back-ups en gecontroleerde toegang met ACL's en single sign-on."
+projecten = ["homelab", "spil-en-edge", "wiegers-scada-zenoh"]
+
+[[oplossing]]
+titel = "End-to-end van fysiek RF-/embedded-signaal tot webplatform"
+domein = "embedded"
+vraagstuk = "Hardware, antennes, firmware, backend en interface worden vaak los gebouwd, waardoor storingen precies tussen de teams vallen."
+aanpak = "Ik pak de hele keten vast: van antenne-SWR en embedded C/BLE/LoRa op ARM-hardware tot veilige opslag, decodering en realtime weergave in de browser."
+projecten = ["p2000", "mysmartlock", "meshtastic", "makerslab-en-rf"]
+
+[[oplossing]]
+titel = "Langetermijn-architectuur die 10+ jaar beheersbaar blijft"
+domein = "architectuur"
+vraagstuk = "Systemen groeien organisch dicht, documentatie loopt achter en na een paar jaar durft niemand nog een aanpassing of upgrade door te voeren."
+aanpak = "Scherpe requirements (IEEE Std 830), duidelijke datamodellen en API-contracten (OpenAPI), event-logs met replay en eerlijk onderscheid tussen bewezen bouwstenen en R&D."
+projecten = ["jiskefet", "kaartpraat", "zenoh-architectuur"]
+
+[[oplossing]]
+titel = "Mensen meenemen, tastbare demo's bouwen & kennis delen"
+domein = "onderwijs"
+vraagstuk = "Goede technische ideeën landen niet als ze alleen in dikke rapporten staan of niet aansluiten op de dagelijkse praktijk van teams en gebruikers."
+aanpak = "Kleine, werkende demo's die je meteen kunt aanklikken, heldere visualisaties, coaching vanuit mijn docentervaring en open initiatieven om techniek toegankelijk te maken."
+projecten = ["atak", "escalatieplanner", "makerslab-en-rf"]

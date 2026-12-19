@@ -42,8 +42,38 @@ fn waar() -> bool {
     true
 }
 
+#[derive(Deserialize, Default)]
+struct Persoon {
+    #[serde(default)]
+    citaat: String,
+    #[serde(default)]
+    intro: String,
+    #[serde(default)]
+    kenmerk: Vec<Kenmerk>,
+}
+
+#[derive(Deserialize, Default)]
+struct Kenmerk {
+    titel: String,
+    tekst: String,
+}
+
+#[derive(Deserialize, Default)]
+struct Oplossing {
+    titel: String,
+    domein: String,
+    vraagstuk: String,
+    aanpak: String,
+    #[serde(default)]
+    projecten: Vec<String>,
+}
+
 #[derive(Deserialize)]
 struct Cv {
+    #[serde(default)]
+    persoon: Persoon,
+    #[serde(default)]
+    oplossing: Vec<Oplossing>,
     kwalificaties: Vec<String>,
     werk: Vec<Werk>,
     opleiding: Vec<Opleiding>,
@@ -617,6 +647,8 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
   <div class="paneel">
     <h2 id="profiel">Profiel</h2>
     {portret}{profiel}
+    {citaat_blok}
+    <p class="meta profiel-links"><a href="/cv/#wie-ik-ben">Wie ik ben &amp; werkwijze →</a> · <a href="/cv/#oplossingen">Oplossingen die ik graag aanga →</a> · <a href="/cv/#cv-projecten">Alle {aantal_proj} projecten in mijn CV →</a></p>
   </div>
 </section>
 
@@ -652,7 +684,7 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
 <section class="blok" data-scene="waterval" aria-labelledby="projecten">
   <h2 id="projecten" class="paneel-titel">Uitgelichte projecten</h2>
   <div class="raster-kaarten">{uitgelicht}</div>
-  <p class="meer"><a href="/projecten/">Alle projecten →</a></p>
+  <p class="meer"><a href="/projecten/">Alle {aantal_proj} projecten bekijken →</a></p>
 </section>
 
 <section class="blok" data-scene="golven" aria-labelledby="publicatie">
@@ -737,6 +769,12 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
         posts = postlijst(posts, 3),
         linkedin = s.linkedin,
         github = s.github,
+        aantal_proj = projecten.len(),
+        citaat_blok = if cv.persoon.citaat.is_empty() {
+            String::new()
+        } else {
+            format!(r#"<blockquote class="cv-citaat">“{}”</blockquote>"#, esc(&cv.persoon.citaat))
+        },
     );
     pagina(
         c,
@@ -757,12 +795,73 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
     )
 }
 
-fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
+fn cv_pagina(c: &Ctx, cv: &Cv, projecten: &[Project]) -> String {
     let s = c.site;
     let mut filters = String::from(r#"<button type="button" class="filter" data-domein="" aria-pressed="true">Alles</button>"#);
-    for d in s.domein.iter().filter(|d| d.pijler) {
+    for d in &s.domein {
         let _ = write!(filters, r#"<button type="button" class="filter" data-domein="{}" aria-pressed="false">{}</button>"#, d.id, esc(&d.naam));
     }
+
+    let proj_by_slug: BTreeMap<&str, &Project> = projecten.iter().map(|p| (p.slug.as_str(), p)).collect();
+
+    let citaat_html = if cv.persoon.citaat.is_empty() {
+        String::new()
+    } else {
+        format!(r#"<blockquote class="cv-citaat">“{}”</blockquote>"#, esc(&cv.persoon.citaat))
+    };
+    let persoon_intro: String = cv
+        .persoon
+        .intro
+        .trim()
+        .split("\n\n")
+        .filter(|p| !p.trim().is_empty())
+        .map(|p| format!("<p>{}</p>", esc(p.trim())))
+        .collect();
+    let mut kenmerken_html = String::new();
+    for k in &cv.persoon.kenmerk {
+        let _ = write!(
+            kenmerken_html,
+            r#"<article class="persoon-kaart"><h3>{}</h3><p>{}</p></article>"#,
+            esc(&k.titel),
+            esc(&k.tekst),
+        );
+    }
+
+    let mut oplossingen_html = String::new();
+    for o in &cv.oplossing {
+        let dom_naam = c.domein_naam(&o.domein);
+        let sc = c.domeinen.get(&o.domein).map(|d| d.scene.as_str()).unwrap_or("netwerk");
+        let mut plinks = String::new();
+        for slug in &o.projecten {
+            if let Some(p) = proj_by_slug.get(slug.as_str()) {
+                let kort_titel = p.kop.titel.split(':').next().unwrap_or(&p.kop.titel).trim();
+                let _ = write!(
+                    plinks,
+                    r#"<a href="/projecten/{}/">{} →</a>"#,
+                    p.slug,
+                    esc(kort_titel),
+                );
+            }
+        }
+        let _ = write!(
+            oplossingen_html,
+            r#"<article class="oplossing-kaart" data-domeinen="{dom}" data-scene="{sc}">
+  <p class="meta oplossing-dom">{dom_naam}</p>
+  <h3>{titel}</h3>
+  <p class="oplossing-vraag"><strong>Vraagstuk:</strong> {vraagstuk}</p>
+  <p><strong>Hoe ik het aanpak:</strong> {aanpak}</p>
+  <div class="oplossing-links">{plinks}</div>
+</article>"#,
+            dom = esc(&o.domein),
+            sc = sc,
+            dom_naam = esc(&dom_naam),
+            titel = esc(&o.titel),
+            vraagstuk = esc(&o.vraagstuk),
+            aanpak = esc(&o.aanpak),
+            plinks = plinks,
+        );
+    }
+
     let mut werk = String::new();
     for w in &cv.werk {
         let tijd = match (&w.van, &w.tot) {
@@ -801,6 +900,57 @@ fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
             chips = chips(&w.tags),
         );
     }
+
+    let mut cv_projecten_html = String::new();
+    for p in projecten {
+        let domeinen_str = p.kop.domeinen.join(" ");
+        let domeinen_label = p.kop.domeinen.iter().map(|d| c.domein_naam(d)).collect::<Vec<_>>().join(" · ");
+        let top_stack: Vec<String> = p.kop.stack.iter().take(5).cloned().collect();
+        let ext_link = p
+            .kop
+            .url
+            .as_ref()
+            .map(|u| {
+                let label = u.trim_start_matches("https://").trim_start_matches("http://").trim_end_matches('/');
+                format!(r#"<a href="{}" target="_blank" rel="noopener">{} ↗</a>"#, esc(u), esc(label))
+            })
+            .unwrap_or_default();
+        let status_lc = p.kop.status.to_lowercase();
+        let status_cls = if status_lc.contains("productie") || status_lc.contains("live") || status_lc.contains("actief") {
+            "status-actief"
+        } else if status_lc.contains("r&d") || status_lc.contains("ontwerp") {
+            "status-rd"
+        } else {
+            "status-afgerond"
+        };
+        let _ = write!(
+            cv_projecten_html,
+            r#"<article class="cv-proj-kaart" data-domeinen="{dom}" data-scene="{sc}">
+  <div class="cv-proj-kop">
+    <span class="cv-status {status_cls}">{status}</span>
+    <span class="meta">{dom_label}</span>
+  </div>
+  <h3><a href="/projecten/{slug}/">{titel}</a></h3>
+  <p>{kort}</p>
+  {stack}
+  <div class="cv-proj-links">
+    <a href="/projecten/{slug}/">Projectbeschrijving →</a>
+    {ext_link}
+  </div>
+</article>"#,
+            dom = esc(&domeinen_str),
+            sc = p.kop.scene,
+            status_cls = status_cls,
+            status = esc(&p.kop.status),
+            dom_label = esc(&domeinen_label),
+            slug = p.slug,
+            titel = esc(&p.kop.titel),
+            kort = esc(&p.kop.kort),
+            stack = chips(&top_stack),
+            ext_link = ext_link,
+        );
+    }
+
     let mut opleiding = String::new();
     for o in &cv.opleiding {
         let _ = write!(
@@ -823,27 +973,57 @@ fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
         );
     }
     let li = |v: &[String]| v.iter().map(|i| format!("<li>{}</li>", esc(i))).collect::<String>();
+    let aantal_proj = projecten.len();
     let inhoud = format!(
         r##"<article class="cv" data-scene="raster">
 <header class="cv-kop paneel">
   {portret}<h1>{naam}</h1>
   <p class="hero-titel">{titel} <span>| {ondertitel}</span></p>
   <p>{tagline}</p>
+  {citaat_html}
   <p class="meta"><a href="mailto:{email}">{email}</a> · {woonplaats} · <a href="{url}/">hendriks.pm</a> · <a href="{linkedin}" rel="me">linkedin.com/in/p-hendriks</a> · <a href="{github}" rel="me">github.com/phendriksnl</a></p>
   <p class="cv-acties" hidden><button type="button" class="knop primair" data-actie="print">Opslaan als pdf / printen</button></p>
   <p class="cta cv-links">
     <a class="knop" href="https://wiegers.barfu.nl/cv/cv_patrick_2026_web.tex" download>Download LaTeX-bron (.tex)</a>
     <a class="knop" href="https://wiegers.barfu.nl/" target="_blank" rel="noopener">Live SCADA/Zenoh demo (Wiegers) →</a>
-    <a class="knop" href="/projecten/">Alle projecten</a>
+    <a class="knop" href="/projecten/">Alle {aantal_proj} projecten</a>
     <a class="knop" href="/lab/">Interactief Lab</a>
   </p>
+  <nav class="cv-nav" aria-label="Inhoud CV">
+    <a href="#wie-ik-ben">Wie ik ben</a>
+    <a href="#oplossingen">Oplossingen</a>
+    <a href="#werk">Werkervaring</a>
+    <a href="#cv-projecten">Alle projecten ({aantal_proj})</a>
+    <a href="#opleiding">Opleiding</a>
+    <a href="#vaardigheden">Techniek</a>
+    <a href="#publicatie">Publicatie</a>
+    <a href="#naast">Naast het werk</a>
+  </nav>
 </header>
+
+<section class="paneel" aria-labelledby="wie-ik-ben" data-scene="netwerk">
+  <h2 id="wie-ik-ben">Wie ik ben &amp; hoe ik werk</h2>
+  <div class="persoon-intro">{persoon_intro}</div>
+  <div class="persoon-grid">{kenmerken_html}</div>
+</section>
+
+<section class="paneel" aria-labelledby="oplossingen" data-scene="netwerk">
+  <h2 id="oplossingen">Vraagstukken &amp; oplossingen die ik graag aanga</h2>
+  <p class="meta">Van idee en hardware tot onderhoudbare architectuur — gekoppeld aan projecten die ik echt heb gebouwd.</p>
+  <div class="oplossing-grid">{oplossingen_html}</div>
+</section>
 
 <section class="paneel" aria-labelledby="werk">
   <h2 id="werk">Werkervaring</h2>
   <div class="filters" role="group" aria-label="Filter op domein" hidden>{filters}</div>
   <p class="filter-uitleg meta" aria-live="polite"></p>
   <ol class="tijdlijn">{werk}</ol>
+</section>
+
+<section class="paneel" aria-labelledby="cv-projecten" data-scene="waterval">
+  <h2 id="cv-projecten">Projecten &amp; eigen R&amp;D ({aantal_proj})</h2>
+  <p class="meta">Compleet overzicht van productie-projecten, afgerond onderzoek, lopende bouwstenen en R&amp;D-verkenningen. De domeinfilters hierboven filteren deze lijst automatisch mee.</p>
+  <div class="cv-proj-grid">{cv_projecten_html}</div>
 </section>
 
 <section class="paneel" aria-labelledby="opleiding" data-scene="golven">
@@ -876,9 +1056,15 @@ fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
         titel = esc(&s.titel),
         ondertitel = esc(&s.ondertitel),
         tagline = esc(&s.tagline),
+        citaat_html = citaat_html,
         email = esc(&s.email),
         woonplaats = esc(&s.woonplaats),
         url = s.url,
+        aantal_proj = aantal_proj,
+        persoon_intro = persoon_intro,
+        kenmerken_html = kenmerken_html,
+        oplossingen_html = oplossingen_html,
+        cv_projecten_html = cv_projecten_html,
         kwal = li(&cv.kwalificaties),
         citatie = citatie(&cv.publicatie),
         doi = cv.publicatie.doi,
@@ -892,7 +1078,7 @@ fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
         &Meta {
             pad: "/cv/",
             titel: format!("Cv | {}", s.naam),
-            beschrijving: format!("Cv van {}, {}: werkervaring, opleiding, techniek en publicatie.", s.naam, s.titel),
+            beschrijving: format!("Uitgebreid cv van {}, {}: wie ik ben, oplossingen die ik graag aanga, werkervaring, alle projecten, opleiding, techniek en publicatie.", s.naam, s.titel),
             scene: "raster",
             soort: "profile",
             jsonld: vec![],
@@ -1418,7 +1604,7 @@ fn main() {
 
     let mut paden: Vec<String> = vec!["/".into(), "/cv/".into(), "/projecten/".into(), "/publicaties/".into(), "/blog/".into(), "/lab/".into(), "/lab/flex/".into(), "/lab/ik/".into(), "/lab/robotica/".into()];
     schrijf(&dist, "/", &home(&c, &cv, &projecten, &posts));
-    schrijf(&dist, "/cv/", &cv_pagina(&c, &cv));
+    schrijf(&dist, "/cv/", &cv_pagina(&c, &cv, &projecten));
     schrijf(&dist, "/projecten/", &projecten_index(&c, &projecten));
     for p in &projecten {
         let pad = format!("/projecten/{}/", p.slug);
