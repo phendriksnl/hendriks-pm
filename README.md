@@ -1,22 +1,81 @@
 # hendriks.pm
 
-Portfolio, cv en engineering notes van Patrick Hendriks. Live op https://hendriks.pm (ook https://patrick.barfu.nl).
+Portfolio, cv en engineering notes van Patrick Hendriks. Bedoeld voor recruiters (snel ervaring en contact zien) en
+technisch leidinggevenden (zien wat hij bouwt). Een eigen Rust-generator maakt er een statische site van. Live op
+https://hendriks.pm (ook https://patrick.barfu.nl).
 Ontwerp en keuzes: [docs/ontwerp.md](docs/ontwerp.md).
+
+![Homepage van hendriks.pm met de WebGL2-rasterachtergrond](docs/img/home.jpg)
+
+## Kenmerken
+- **Gewone HTML als basis:** elke pagina (cv, projecten, publicaties, blog, lab) werkt volledig zonder JavaScript,
+  met schema.org JSON-LD (Person, ScholarlyArticle, BlogPosting), sitemap, Atom-feed en een printstijl voor het cv.
+- **Formules tijdens het bouwen:** `$…$` in Markdown wordt MathML, dus geen KaTeX in de browser.
+- **Effectlaag:** een WebGL2-achtergrond met een scène per sectie (raster, waterval, netwerk, golven, sterren) die
+  reageert op scrollen en de muis. Rustig of stilstaand bij `prefers-reduced-motion` of zonder WebGL2.
+- **Showcase-modus (toets S):** de tekst schuift weg en de effecten worden schermvullend; ←/→ wisselt van scène,
+  Esc gaat terug.
+- **System Inspector (toets I):** build-info (commit, bouwtijd, rustc), bundelgroottes, wat zoekmachines lezen, GPU
+  en fps.
+- **Lab:** een vereenvoudigde FLEX-zender/ontvanger in Rust/WebAssembly (2-FSK, BCH(31,21), interleaving, ruis),
+  plus interactieve pagina's over inverse kinematica en robotica (lidar, radar, point clouds, SLAM).
+- Geen tracking, cookies, externe fonts of CDN's.
+
+| Projectpagina | Blogpost |
+|---|---|
+| ![Projectpagina P2000](docs/img/project-p2000.jpg) | ![Blogpost "Over deze site"](docs/img/blog.jpg) |
+| **Lab: FLEX-zender en -ontvanger** (`/lab/flex/`) | **System Inspector** (toets I) |
+| ![FLEX-lab met waterval en zachte bits](docs/img/lab-flex.png) | ![System Inspector over de homepage](docs/img/inspector.png) |
+
+![Showcase-modus: schermvullende rasterscène](docs/img/showcase.jpg)
+
+## Architectuur
+```mermaid
+flowchart LR
+    subgraph bron["Bron"]
+        inhoud["inhoud/<br/>site.toml, cv.toml<br/>projecten/*.md, blog/*.md, lab/*.md"]
+        web["web/<br/>CSS, JS-modules, afbeeldingen"]
+        flexsrc["flex/<br/>Rust-crate"]
+    end
+    subgraph bouwsh["./bouw.sh"]
+        test["cargo test -p flex"]
+        wasm["cargo build --target wasm32<br/>(+ wasm-opt als aanwezig)"]
+        gen["bouw/ (Rust-generator)<br/>Markdown + TOML → HTML, MathML"]
+    end
+    dist["dist/<br/>HTML, JSON-LD, sitemap,<br/>Atom-feed, build.json, flex.wasm"]
+    rol["./rol-uit.sh<br/>upload via dienst-route"]
+    live["hendriks.pm<br/>NixOS-container met Caddy<br/>achter Caddy-edge (TLS)"]
+    browser["Browser<br/>HTML zonder JS +<br/>WebGL2-effecten, inspector, lab"]
+
+    flexsrc --> test --> wasm --> dist
+    inhoud --> gen
+    web --> gen
+    gen --> dist
+    dist --> rol --> live --> browser
+```
 
 ## Opbouw
 - `inhoud/`: alle tekst. `site.toml` (profiel, domeinen), `cv.toml` (werk, opleiding, techniek, publicatie),
-  `projecten/*.md` en `blog/*.md` (Markdown met TOML-kop tussen `+++`; formules met `$…$` worden MathML).
+  `projecten/*.md` en `blog/*.md` (Markdown met TOML-kop tussen `+++`; formules met `$…$` worden MathML),
+  `lab/*.md` (uitleg bij de labpagina's).
 - `bouw/`: Rust-generator die van `inhoud/` + `web/` een statische site in `dist/` maakt (HTML, JSON-LD, sitemap,
   Atom-feed, `build.json` voor de inspector).
-- `flex/`: vereenvoudigde FLEX-zender/ontvanger in Rust → `flex.wasm` (lab, `/lab/flex/`).
+- `flex/`: vereenvoudigde FLEX-zender/ontvanger in Rust → `flex.wasm` (lab, `/lab/flex/`), zonder wasm-bindgen.
 - `web/`: CSS, JavaScript (effecten, showcase, inspector, cv-filter, lab) en afbeeldingen.
+- `docs/`: [ontwerp](docs/ontwerp.md) en de afbeeldingen voor deze README (`docs/img/`).
+- `bouw.sh`, `rol-uit.sh`: bouwen en uitrollen.
 
 ## Werken
+Nodig: Rust met het target `wasm32-unknown-unknown`; `wasm-opt` is optioneel.
+
 ```sh
 ./bouw.sh                                   # tests, wasm en site → dist/
 (cd dist && python3 -m http.server 8000)    # lokaal bekijken
 ./rol-uit.sh                                # bouwen + live zetten
 ```
+`rol-uit.sh` uploadt `dist/` met de dienst-route uit de (aparte) homelab-repo en werkt dus alleen op de eigen
+machine. Hosting: zie [docs/ontwerp.md](docs/ontwerp.md#hosting).
+
 Nieuwe blogpost: `inhoud/blog/JJJJ-MM-DD-slug.md` met een kop (`titel`, `datum`, `samenvatting`, `tags`, optioneel
 `scene` = raster|waterval|netwerk|golven|sterren), dan `./rol-uit.sh`.
 
