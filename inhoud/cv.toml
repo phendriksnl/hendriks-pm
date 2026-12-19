@@ -2,6 +2,7 @@ kwalificaties = [
   "Didactische bevoegdheid (hbo-onderwijs)",
   "Technisch projectleiderschap (Scrum, gedistribueerde/internationale teams)",
   "Rijbewijs B",
+  "Talen: Nederlands (moedertaal), Engels (vloeiend), Duits (basis)",
 ]
 
 [[werk]]
@@ -100,16 +101,16 @@ periode = "2010 – 2014"
 
 [[vaardigheid]]
 domein = "architectuur"
-items = ["Systeemarchitectuur & domeinmodellering", "Requirements-engineering (IEEE Std 830)", "Linux-serverbeheer (o.a. CentOS), Nginx, PM2", "Event-driven messaging & berichtenbussen (MQTT, Zenoh, RabbitMQ)", "REST-API's & OpenAPI / Swagger", "Geautomatiseerde deployment & IaC (Ansible)", "Dependency- & software-lifecyclemanagement"]
+items = ["Systeemarchitectuur & domeinmodellering", "Requirements-engineering (IEEE Std 830)", "Linux-serverbeheer (o.a. CentOS), Nginx, PM2", "Proxmox VE, ZFS & declaratief beheer (NixOS / Nix Flakes)", "ZeroTier-overlaynetwerken (VL2 & Flow Rules), Caddy & Kanidm SSO", "Event-driven messaging & berichtenbussen (MQTT, Zenoh, RabbitMQ)", "Industriële datakoppelingen (OPC-UA / Modbus) & ISA-101 HMI-concepten", "REST-API's & OpenAPI / Swagger", "Geautomatiseerde deployment & IaC (Ansible)", "Dependency- & software-lifecyclemanagement"]
 
 [[vaardigheid]]
 domein = "embedded"
-items = ["Embedded C (ARM Cortex-M / Silicon Labs, ST)", "LoRa, Bluetooth Low Energy, RF / Motorola FLEX (P2000)", "Raspberry Pi, LilyGO T-Echo, M5Stack CoreMP135, StamPLC", "Radiotechniek & digitale signaalverwerking (DSP)"]
+items = ["Siemens PLC-programmering (onderwijs/basis)", "Embedded C (ARM Cortex-M / Silicon Labs, ST)", "LoRa, Bluetooth Low Energy, RF / Motorola FLEX (P2000)", "Raspberry Pi, LilyGO T-Echo, M5Stack CoreMP135, StamPLC", "Elektrotechniek & (elektro)technische schema's lezen", "Radiotechniek & digitale signaalverwerking (DSP)"]
 
 [[vaardigheid]]
 domein = "software"
 naam = "Software & Databases"
-items = ["Rust & WebAssembly", "TypeScript & JavaScript (Node.js, NestJS, Mithril)", "Java / JVM & .NET (C#)", "MariaDB, MySQL", "LaTeX (technische documentatie & publicaties)"]
+items = ["Rust & WebAssembly", "egui / WebAssembly & native Linux framebuffer (/dev/fb0)", "TypeScript & JavaScript (Node.js, NestJS, Mithril)", "Java / JVM, .NET (C#), PHP (Laravel) & Python", "MariaDB, MySQL, SurrealDB & SQLite", "LaTeX (technische documentatie & publicaties)"]
 
 [nevenactiviteiten]
 vrijwilligerswerk = ["Reparateur bij Repaircafé Tussenmeer Osdorp", "Systeembeheerder bij RTV Amstelveen"]

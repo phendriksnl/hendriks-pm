@@ -292,3 +292,31 @@ body.showcase .kop { background: rgba(7, 9, 12, .35); }
 .dyson-baan { transform-box: fill-box; transform-origin: center; animation: dyson-draai 90s linear infinite; }
 @keyframes dyson-draai { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .dyson-baan { animation: none; } }
+
+/* Actueel / Sollicitatie, CV in het kort & Directe links */
+.actueel-paneel { border-top: 3px solid var(--amber); }
+.actueel-badge { color: var(--amber); font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 .35rem; }
+.cv-kort-lijst { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; gap: .55rem; }
+.cv-kort-lijst li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: .25rem 1rem; padding-bottom: .5rem; border-bottom: 1px solid rgba(120, 160, 190, 0.12); align-items: baseline; }
+.cv-kort-lijst li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cv-kort-tijd { white-space: nowrap; }
+.cv-kort-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.6rem; padding-top: .85rem; border-top: 1px solid var(--paneel-rand); }
+.cv-kort-grid h3 { margin-top: 0; color: var(--cyaan); font-size: 1rem; }
+.cv-kort-sub { margin: 0 0 .85rem; padding-left: 1.1rem; font-size: .92rem; }
+.cv-kort-sub li { margin-bottom: .25rem; }
+.cv-kort-groep { margin-bottom: .75rem; }
+.cv-kort-groep h4 { margin: 0 0 .3rem; font-size: .9rem; color: #fff; font-family: var(--mono); }
+.cv-kort-groep .chips { margin-top: 0; }
+.links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.2rem 1.6rem; }
+.links-kolom h3 { margin-top: 0; color: var(--amber); font-size: .95rem; font-family: var(--mono); }
+.links-kolom ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .42rem; font-size: .92rem; }
+.links-kolom li { display: flex; flex-wrap: wrap; gap: .15rem .5rem; align-items: baseline; }
+.links-kolom .meta { font-size: .8rem; }
+.cv-links { margin-top: .75rem; }
+@media (max-width: 760px) {
+  .cv-kort-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .cv-kort-lijst li { grid-template-columns: 1fr; }
+}
+@media print { .cv-links { display: none; } }

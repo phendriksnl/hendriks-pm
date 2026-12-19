@@ -546,6 +546,47 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
     }
     let uitgelicht: String = projecten.iter().take(4).map(|p| projectkaart(c, p)).collect();
     let huidig = &cv.werk[0];
+    let mut cv_kort_werk = String::new();
+    for w in &cv.werk {
+        let proj_link = w
+            .project
+            .as_ref()
+            .map(|p| format!(r#" <a class="meta" href="/projecten/{p}/">Project →</a>"#))
+            .unwrap_or_default();
+        let _ = write!(
+            cv_kort_werk,
+            r#"<li><span class="meta cv-kort-tijd">{t}</span><div><strong>{rol}</strong> <span class="meta">· {org}, {plaats}</span>{proj_link}</div></li>"#,
+            t = esc(&periode(w)),
+            rol = esc(&w.rol),
+            org = esc(&w.organisatie),
+            plaats = esc(&w.plaats),
+        );
+    }
+    let mut cv_kort_opl = String::new();
+    for o in &cv.opleiding {
+        let _ = write!(
+            cv_kort_opl,
+            "<li><strong>{}</strong> <span class=\"meta\">· {} ({})</span></li>",
+            esc(&o.naam),
+            esc(&o.instelling),
+            esc(&o.periode),
+        );
+    }
+    let mut cv_kort_kwal = String::new();
+    for k in &cv.kwalificaties {
+        let _ = write!(cv_kort_kwal, "<li>{}</li>", esc(k));
+    }
+    let mut cv_kort_skills = String::new();
+    for v in &cv.vaardigheid {
+        let naam = v.naam.clone().unwrap_or_else(|| c.domein_naam(&v.domein));
+        let top: Vec<String> = v.items.iter().take(5).cloned().collect();
+        let _ = write!(
+            cv_kort_skills,
+            "<div class=\"cv-kort-groep\"><h4>{}</h4>{}</div>",
+            esc(&naam),
+            chips(&top),
+        );
+    }
     let inhoud = format!(
         r##"<section class="hero" data-scene="raster" aria-labelledby="hero-titel">
   <p class="meta hero-meta"><span class="led"></span> Open voor een nieuwe uitdaging in Friesland en omstreken · {woonplaats}</p>
@@ -553,8 +594,23 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
   <p class="hero-titel">{titel} <span>| {ondertitel}</span></p>
   <p class="hero-tag">{tagline}</p>
   {kern}
-  <p class="cta"><a class="knop primair" href="/cv/">Bekijk mijn cv</a> <a class="knop" href="mailto:{email}">Mail mij</a> <a class="knop" href="{linkedin}" rel="me">LinkedIn</a> <a class="knop" href="{github}" rel="me">GitHub</a> <a class="knop" href="/projecten/">Projecten</a></p>
+  <p class="cta"><a class="knop primair" href="/cv/">Bekijk mijn cv</a> <a class="knop" href="https://wiegers.barfu.nl/" target="_blank" rel="noopener">Live demo (Wiegers) →</a> <a class="knop" href="/projecten/">Projecten</a> <a class="knop" href="/lab/">Lab</a> <a class="knop" href="{linkedin}" rel="me">LinkedIn</a> <a class="knop" href="{github}" rel="me">GitHub</a> <a class="knop" href="mailto:{email}">Mail mij</a></p>
   <p class="meta nu">Nu: {rol} bij {org}</p>
+</section>
+
+<section class="blok" data-scene="netwerk" aria-labelledby="actueel">
+  <div class="paneel actueel-paneel">
+    <p class="meta actueel-badge">Actueel · Sollicitatiegesprek maandag · Gorredijk (Friesland)</p>
+    <h2 id="actueel">Sollicitatie &amp; live demo: Wiegers Process Innovations</h2>
+    <p>Maandag ga ik in gesprek voor de functie <strong>Software Engineer / Inbedrijfsteller</strong> bij Wiegers Process Innovations. Speciaal voor dit gesprek bouwde ik een interactieve demonstratie rond een ISA-101 SCADA/HMI-interface, een lichte <strong>Eclipse Zenoh</strong>-databus (het <code>minethius</code>-principe), zero-loss HACCP-/CIP-logging en veilig remote beheer via <strong>ZeroTier</strong>.</p>
+    <p class="cta">
+      <a class="knop primair" href="https://wiegers.barfu.nl/" target="_blank" rel="noopener">Open live SCADA / Zenoh demo →</a>
+      <a class="knop" href="https://wiegers.barfu.nl/#samenvatting" target="_blank" rel="noopener">Management samenvatting</a>
+      <a class="knop" href="https://wiegers.barfu.nl/functie.html" target="_blank" rel="noopener">Vacature-match</a>
+      <a class="knop" href="https://wiegers.barfu.nl/werkwijze.html" target="_blank" rel="noopener">Werkwijze &amp; live cijfers</a>
+      <a class="knop" href="/projecten/wiegers-scada-zenoh/">Over deze demo</a>
+    </p>
+  </div>
 </section>
 
 <section class="blok" data-scene="netwerk" aria-labelledby="profiel">
@@ -567,6 +623,30 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
 <section class="blok" data-scene="netwerk" aria-labelledby="pijlers">
   <h2 id="pijlers" class="paneel-titel">Waar ik sterk in ben</h2>
   <ul class="pijlers">{pijlers}</ul>
+</section>
+
+<section class="blok" data-scene="raster" aria-labelledby="cv-kort">
+  <div class="paneel">
+    <h2 id="cv-kort">Curriculum Vitae in het kort</h2>
+    <ol class="cv-kort-lijst">{cv_kort_werk}</ol>
+    <div class="cv-kort-grid">
+      <div>
+        <h3>Opleiding &amp; kwalificaties</h3>
+        <ul class="cv-kort-sub">{cv_kort_opl}</ul>
+        <ul class="cv-kort-sub">{cv_kort_kwal}</ul>
+      </div>
+      <div>
+        <h3>Kernvaardigheden</h3>
+        {cv_kort_skills}
+      </div>
+    </div>
+    <p class="cta" style="margin-top: 1.2rem;">
+      <a class="knop primair" href="/cv/">Volledig interactief CV &amp; PDF-print →</a>
+      <a class="knop" href="https://wiegers.barfu.nl/cv/cv_patrick_2026_web.tex" download>Download LaTeX CV (.tex)</a>
+      <a class="knop" href="/publicaties/">Publicatie (CERN CHEP)</a>
+      <a class="knop" href="/lab/">Interactief Lab (FLEX / IK / SLAM)</a>
+    </p>
+  </div>
 </section>
 
 <section class="blok" data-scene="waterval" aria-labelledby="projecten">
@@ -588,6 +668,47 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
     <h2 id="notities">Engineering notes</h2>
     {posts}
     <p class="meer"><a href="/blog/">Alle notities →</a></p>
+  </div>
+</section>
+
+<section class="blok" data-scene="sterren" aria-labelledby="links">
+  <div class="paneel">
+    <h2 id="links">Directe links, live demo's &amp; profielen</h2>
+    <div class="links-grid">
+      <div class="links-kolom">
+        <h3>Live demo's &amp; eigen diensten</h3>
+        <ul>
+          <li><a href="https://wiegers.barfu.nl/" target="_blank" rel="noopener">wiegers.barfu.nl</a> <span class="meta">SCADA/Zenoh demo WPI</span></li>
+          <li><a href="https://p2000.barfu.nl/" target="_blank" rel="noopener">p2000.barfu.nl</a> <span class="meta">P2000 realtime</span></li>
+          <li><a href="https://kaartpraat.nl/" target="_blank" rel="noopener">kaartpraat.nl</a> <span class="meta">Kaartpraat</span></li>
+          <li><a href="https://barfu.nl/" target="_blank" rel="noopener">barfu.nl</a> <span class="meta">Visuals &amp; Beatbaan</span></li>
+          <li><a href="https://escalatieplanner.nl/" target="_blank" rel="noopener">escalatieplanner.nl</a> <span class="meta">EscalatiePlanner</span></li>
+          <li><a href="/lab/">/lab/</a> <span class="meta">FLEX, IK &amp; Robotica-lab</span></li>
+        </ul>
+      </div>
+      <div class="links-kolom">
+        <h3>CV, publicatie &amp; schrijven</h3>
+        <ul>
+          <li><a href="/cv/">/cv/</a> <span class="meta">Volledig interactief CV</span></li>
+          <li><a href="/projecten/">/projecten/</a> <span class="meta">Alle projecten</span></li>
+          <li><a href="/publicaties/">/publicaties/</a> <span class="meta">CERN ALICE publicatie</span></li>
+          <li><a href="https://doi.org/10.1051/epjconf/202024504023" target="_blank" rel="noopener">doi.org/10.1051/…</a> <span class="meta">EPJ Web of Conf.</span></li>
+          <li><a href="/blog/">/blog/</a> <span class="meta">Engineering notes</span></li>
+          <li><a href="/blog/feed.xml">/blog/feed.xml</a> <span class="meta">Atom-feed</span></li>
+        </ul>
+      </div>
+      <div class="links-kolom">
+        <h3>Code &amp; profielen (publiek)</h3>
+        <ul>
+          <li><a href="https://www.linkedin.com/in/p-hendriks" target="_blank" rel="me noopener">linkedin.com/in/p-hendriks</a></li>
+          <li><a href="https://github.com/phendriksnl" target="_blank" rel="me noopener">github.com/phendriksnl</a></li>
+          <li><a href="https://github.com/phendriksnl/p2000" target="_blank" rel="noopener">github.com/phendriksnl/p2000</a></li>
+          <li><a href="https://github.com/phendriksnl/ledblok" target="_blank" rel="noopener">github.com/phendriksnl/ledblok</a></li>
+          <li><a href="https://github.com/phendriksnl/meshbrug" target="_blank" rel="noopener">github.com/phendriksnl/meshbrug</a></li>
+          <li><a href="https://github.com/phendriksnl/hendriks-pm" target="_blank" rel="noopener">github.com/phendriksnl/hendriks-pm</a></li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -709,7 +830,13 @@ fn cv_pagina(c: &Ctx, cv: &Cv) -> String {
   <p class="hero-titel">{titel} <span>| {ondertitel}</span></p>
   <p>{tagline}</p>
   <p class="meta"><a href="mailto:{email}">{email}</a> · {woonplaats} · <a href="{url}/">hendriks.pm</a> · <a href="{linkedin}" rel="me">linkedin.com/in/p-hendriks</a> · <a href="{github}" rel="me">github.com/phendriksnl</a></p>
-  <p class="cv-acties" hidden><button type="button" class="knop" data-actie="print">Opslaan als pdf / printen</button></p>
+  <p class="cv-acties" hidden><button type="button" class="knop primair" data-actie="print">Opslaan als pdf / printen</button></p>
+  <p class="cta cv-links">
+    <a class="knop" href="https://wiegers.barfu.nl/cv/cv_patrick_2026_web.tex" download>Download LaTeX-bron (.tex)</a>
+    <a class="knop" href="https://wiegers.barfu.nl/" target="_blank" rel="noopener">Live SCADA/Zenoh demo (Wiegers) →</a>
+    <a class="knop" href="/projecten/">Alle projecten</a>
+    <a class="knop" href="/lab/">Interactief Lab</a>
+  </p>
 </header>
 
 <section class="paneel" aria-labelledby="werk">
