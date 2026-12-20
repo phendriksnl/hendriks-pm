@@ -19,10 +19,10 @@ Ontwerp en keuzes: [docs/ontwerp.md](docs/ontwerp.md).
   en fps.
 - **Lab:** een vereenvoudigde FLEX-zender/ontvanger in Rust/WebAssembly (2-FSK, BCH(31,21), interleaving, ruis),
   plus interactieve pagina's over inverse kinematica en robotica (lidar, radar, point clouds, SLAM).
-- **Inzicht (`/inzicht/`):** eerste-partij bezoekersstatistiek en een met HTTP Basic Auth beveiligd dashboard:
-  wie (anonieme bezoekers-ID), waar (stad/netwerk via lokale DB-IP-database), wanneer (heatmap) en wat (pagina's,
-  bronnen, campagnes, scroll, doorkliks). Geen cookies, geen volledige IP-adressen, geen externe partijen;
-  DNT/GPC wordt gerespecteerd. Uitleg: [docs/INZICHT.md](docs/INZICHT.md).
+- **Inzicht (`/inzicht/`):** eerste-partij bezoekersstatistiek en een privé-dashboard met eigen loginpagina
+  (sessiecookie): wie (anonieme bezoekers-ID), waar (stad/netwerk via lokale DB-IP-database), wanneer (heatmap) en
+  wat (pagina's, bronnen, campagnes, scroll, doorkliks). Bezoekers krijgen geen cookies; geen volledige
+  IP-adressen, geen externe partijen; DNT/GPC wordt gerespecteerd. Uitleg: [docs/INZICHT.md](docs/INZICHT.md).
 - Geen tracking door derden, geen cookies, externe fonts of CDN's.
 
 | Projectpagina | Blogpost |

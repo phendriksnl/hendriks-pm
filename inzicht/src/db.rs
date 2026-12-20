@@ -340,6 +340,37 @@ pub fn verwerk_klik(conn: &Connection, bezoeker: &str, pad: &str, doel: &str, so
     Ok(())
 }
 
+// ───────────────────────── beheerderssessies ─────────────────────────
+
+pub fn maak_beheer_sessie(conn: &Connection, token: &str, verloopt: i64) -> Result<(), String> {
+    conn.execute("DELETE FROM beheer_sessies WHERE verloopt <= ?1", params![nu_ms()])
+        .map_err(|e| e.to_string())?;
+    conn.execute(
+        "INSERT INTO beheer_sessies (token, verloopt) VALUES (?1, ?2)",
+        params![token, verloopt],
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+pub fn beheer_sessie_geldig(conn: &Connection, token: &str, nu: i64) -> bool {
+    conn.query_row(
+        "SELECT 1 FROM beheer_sessies WHERE token = ?1 AND verloopt > ?2",
+        params![token, nu],
+        |_| Ok(()),
+    )
+    .optional()
+    .ok()
+    .flatten()
+    .is_some()
+}
+
+pub fn verwijder_beheer_sessie(conn: &Connection, token: &str) -> Result<(), String> {
+    conn.execute("DELETE FROM beheer_sessies WHERE token = ?1", params![token])
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 // ───────────────────────── dashboard ─────────────────────────
 
 pub fn parse_dagen(s: Option<&str>) -> i64 {

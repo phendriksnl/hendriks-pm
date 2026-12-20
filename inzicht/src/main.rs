@@ -27,6 +27,10 @@ use tracing_subscriber::EnvFilter;
 use crate::db::{BezoekIn, VerwerkContext};
 use crate::geo::GeoIp;
 use crate::util::{constante_tijd_gelijk, herkomst_toegestaan, lokaal_datum, nu_ms};
+use uuid::Uuid;
+
+const SESSIE_COOKIE: &str = "hp_inzicht";
+const SESSIE_DUUR_MS: i64 = 30 * 24 * 3600 * 1000;
 
 #[derive(Clone)]
 struct Config {
@@ -39,6 +43,7 @@ struct Config {
     dbip_city: Option<String>,
     dbip_asn: Option<String>,
     bewaar_dagen: i64,
+    cookie_secure: bool,
 }
 
 impl Config {
@@ -59,6 +64,10 @@ impl Config {
             dbip_city: std::env::var("INZICHT_DBIP_CITY").ok(),
             dbip_asn: std::env::var("INZICHT_DBIP_ASN").ok(),
             bewaar_dagen: env("INZICHT_BEWAAR_DAGEN", "730").parse().unwrap_or(730),
+            cookie_secure: !matches!(
+                env("INZICHT_COOKIE_SECURE", "true").to_ascii_lowercase().as_str(),
+                "false" | "0" | "nee" | "no"
+            ),
         }
     }
 }
@@ -149,12 +158,48 @@ fn auth_ok(headers: &HeaderMap, cfg: &Config) -> bool {
 }
 
 fn geen_toegang() -> Response {
-    let mut antwoord = (StatusCode::UNAUTHORIZED, "Inloggen vereist\n").into_response();
-    antwoord.headers_mut().insert(
-        header::WWW_AUTHENTICATE,
-        HeaderValue::from_static("Basic realm=\"Inzicht hendriks.pm\", charset=\"UTF-8\""),
-    );
-    beveilig_headers(antwoord)
+    // Bewust geen WWW-Authenticate: het dashboard gebruikt een eigen loginpagina en
+    // browsers moeten geen native Basic-Auth-popup krijgen.
+    fout(StatusCode::UNAUTHORIZED, "Niet ingelogd")
+}
+
+fn cookie_token(headers: &HeaderMap) -> Option<String> {
+    let koek = headers.get(header::COOKIE).and_then(|v| v.to_str().ok())?;
+    for deel in koek.split(';') {
+        let Some((naam, waarde)) = deel.trim().split_once('=') else {
+            continue;
+        };
+        if naam.trim() != SESSIE_COOKIE {
+            continue;
+        }
+        let waarde = waarde.trim();
+        if (32..=128).contains(&waarde.len())
+            && waarde.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        {
+            return Some(waarde.to_string());
+        }
+    }
+    None
+}
+
+fn sessie_cookie(cfg: &Config, token: &str, max_age_sec: i64) -> String {
+    format!(
+        "{SESSIE_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age_sec}{}",
+        if cfg.cookie_secure { "; Secure" } else { "" }
+    )
+}
+
+fn ingelogd(app: &App, headers: &HeaderMap) -> bool {
+    // Basic Auth blijft werken voor curl/scripts; browsers gebruiken de loginpagina + sessiecookie.
+    if auth_ok(headers, &app.cfg) {
+        return true;
+    }
+    if let Some(token) = cookie_token(headers) {
+        if let Ok(conn) = app.db.lock() {
+            return db::beheer_sessie_geldig(&conn, &token, nu_ms());
+        }
+    }
+    false
 }
 
 fn beveilig_headers(mut antwoord: Response) -> Response {
@@ -184,9 +229,10 @@ fn mag_van_herkomst(headers: &HeaderMap, app: &App) -> bool {
     herkomst_toegestaan(origin, referer, &app.cfg.origins)
 }
 
-fn begrens(app: &App, headers: &HeaderMap) -> bool {
-    let sleutel = client_ip(headers).map(|ip| ip.to_string()).unwrap_or_else(|| "onbekend".into());
-    app.limiter.lock().map(|mut l| l.mag(&sleutel, 240)).unwrap_or(false)
+fn begrens(app: &App, headers: &HeaderMap, soort: &str, max: u32) -> bool {
+    let ip = client_ip(headers).map(|ip| ip.to_string()).unwrap_or_else(|| "onbekend".into());
+    let sleutel = format!("{soort}:{ip}");
+    app.limiter.lock().map(|mut l| l.mag(&sleutel, max)).unwrap_or(false)
 }
 
 // ───────────────────────── collector ─────────────────────────
@@ -195,7 +241,7 @@ async fn bezoek(State(app): State<App>, headers: HeaderMap, body: Bytes) -> Resp
     if !mag_van_herkomst(&headers, &app) {
         return fout(StatusCode::FORBIDDEN, "herkomst niet toegestaan");
     }
-    if !begrens(&app, &headers) {
+    if !begrens(&app, &headers, "collector", 240) {
         return fout(StatusCode::TOO_MANY_REQUESTS, "te veel verzoeken");
     }
     let Ok(invoer) = serde_json::from_slice::<BezoekIn>(&body) else {
@@ -240,7 +286,7 @@ async fn verblijf(State(app): State<App>, headers: HeaderMap, body: Bytes) -> Re
     if !mag_van_herkomst(&headers, &app) {
         return fout(StatusCode::FORBIDDEN, "herkomst niet toegestaan");
     }
-    if !begrens(&app, &headers) {
+    if !begrens(&app, &headers, "collector", 240) {
         return fout(StatusCode::TOO_MANY_REQUESTS, "te veel verzoeken");
     }
     let Ok(invoer) = serde_json::from_slice::<VerblijfIn>(&body) else {
@@ -276,7 +322,7 @@ async fn klik(State(app): State<App>, headers: HeaderMap, body: Bytes) -> Respon
     if !mag_van_herkomst(&headers, &app) {
         return fout(StatusCode::FORBIDDEN, "herkomst niet toegestaan");
     }
-    if !begrens(&app, &headers) {
+    if !begrens(&app, &headers, "collector", 240) {
         return fout(StatusCode::TOO_MANY_REQUESTS, "te veel verzoeken");
     }
     let Ok(invoer) = serde_json::from_slice::<KlikIn>(&body) else {
@@ -298,6 +344,71 @@ async fn klik(State(app): State<App>, headers: HeaderMap, body: Bytes) -> Respon
 
 // ───────────────────────── dashboard ─────────────────────────
 
+#[derive(Deserialize)]
+struct LoginIn {
+    #[serde(default)]
+    gebruiker: String,
+    #[serde(default)]
+    wachtwoord: String,
+}
+
+async fn api_inloggen(State(app): State<App>, headers: HeaderMap, body: Bytes) -> Response {
+    if !mag_van_herkomst(&headers, &app) {
+        return fout(StatusCode::FORBIDDEN, "herkomst niet toegestaan");
+    }
+    if !begrens(&app, &headers, "login", 15) {
+        return fout(StatusCode::TOO_MANY_REQUESTS, "te veel inlogpogingen; probeer het over een minuut opnieuw");
+    }
+    let Ok(invoer) = serde_json::from_slice::<LoginIn>(&body) else {
+        return fout(StatusCode::BAD_REQUEST, "ongeldige JSON");
+    };
+    let ok_gebruiker = constante_tijd_gelijk(invoer.gebruiker.trim().as_bytes(), app.cfg.gebruiker.as_bytes());
+    let ok_wachtwoord = constante_tijd_gelijk(invoer.wachtwoord.as_bytes(), app.cfg.wachtwoord.as_bytes());
+    if app.cfg.wachtwoord.is_empty() || !(ok_gebruiker & ok_wachtwoord) {
+        return fout(StatusCode::UNAUTHORIZED, "Onjuiste gebruikersnaam of wachtwoord.");
+    }
+    let token = format!(
+        "{}{}",
+        Uuid::new_v4().to_string().replace('-', ""),
+        Uuid::new_v4().to_string().replace('-', "")
+    );
+    let verloopt = nu_ms() + SESSIE_DUUR_MS;
+    let resultaat = app
+        .db
+        .lock()
+        .map_err(|_| "database niet beschikbaar".to_string())
+        .and_then(|conn| db::maak_beheer_sessie(&conn, &token, verloopt));
+    match resultaat {
+        Ok(()) => {
+            let mut antwoord = Json(json!({ "ok": true })).into_response();
+            if let Ok(cookie) = HeaderValue::from_str(&sessie_cookie(&app.cfg, &token, SESSIE_DUUR_MS / 1000)) {
+                antwoord.headers_mut().insert(header::SET_COOKIE, cookie);
+            }
+            antwoord.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+            antwoord
+        }
+        Err(e) => {
+            tracing::warn!("beheerderssessie opslaan mislukt: {e}");
+            fout(StatusCode::INTERNAL_SERVER_ERROR, "inloggen mislukt")
+        }
+    }
+}
+
+async fn api_uitloggen(State(app): State<App>, headers: HeaderMap) -> Response {
+    if let Some(token) = cookie_token(&headers) {
+        if let Ok(conn) = app.db.lock() {
+            if let Err(e) = db::verwijder_beheer_sessie(&conn, &token) {
+                tracing::warn!("beheerderssessie verwijderen mislukt: {e}");
+            }
+        }
+    }
+    let mut antwoord = lege_ok();
+    if let Ok(cookie) = HeaderValue::from_str(&sessie_cookie(&app.cfg, "", 0)) {
+        antwoord.headers_mut().insert(header::SET_COOKIE, cookie);
+    }
+    antwoord
+}
+
 fn dashboard_query(params: &HashMap<String, String>) -> i64 {
     db::parse_dagen(params.get("dagen").map(|s| s.as_str()))
 }
@@ -307,7 +418,7 @@ async fn api_dashboard(
     headers: HeaderMap,
     Query(params): Query<HashMap<String, String>>,
 ) -> Response {
-    if !auth_ok(&headers, &app.cfg) {
+    if !ingelogd(&app, &headers) {
         return geen_toegang();
     }
     let dagen = dashboard_query(&params);
@@ -334,7 +445,7 @@ async fn api_bezoeker(
     headers: HeaderMap,
     Query(params): Query<HashMap<String, String>>,
 ) -> Response {
-    if !auth_ok(&headers, &app.cfg) {
+    if !ingelogd(&app, &headers) {
         return geen_toegang();
     }
     let Some(id) = params.get("id") else {
@@ -364,7 +475,7 @@ async fn api_export(
     headers: HeaderMap,
     Query(params): Query<HashMap<String, String>>,
 ) -> Response {
-    if !auth_ok(&headers, &app.cfg) {
+    if !ingelogd(&app, &headers) {
         return geen_toegang();
     }
     let dagen = dashboard_query(&params);
@@ -399,9 +510,9 @@ fn serveer_bestand(app: &App, bestand: &str) -> Response {
         Err(_) => return (StatusCode::NOT_FOUND, "Niet gevonden\n").into_response(),
     };
     let content_type = match bestand {
-        "index.html" => "text/html; charset=utf-8",
+        "index.html" | "login.html" => "text/html; charset=utf-8",
         "inzicht.css" => "text/css; charset=utf-8",
-        "inzicht.js" => "text/javascript; charset=utf-8",
+        "inzicht.js" | "login.js" => "text/javascript; charset=utf-8",
         _ => "application/octet-stream",
     };
     let mut antwoord = (StatusCode::OK, inhoud).into_response();
@@ -411,22 +522,25 @@ fn serveer_bestand(app: &App, bestand: &str) -> Response {
     beveilig_headers(antwoord)
 }
 
-async fn inzicht_index(State(app): State<App>, headers: HeaderMap) -> Response {
-    if !auth_ok(&headers, &app.cfg) {
-        return geen_toegang();
+fn serveer_pagina(app: &App, headers: &HeaderMap) -> Response {
+    if ingelogd(app, headers) {
+        serveer_bestand(app, "index.html")
+    } else {
+        serveer_bestand(app, "login.html")
     }
-    serveer_bestand(&app, "index.html")
+}
+
+async fn inzicht_index(State(app): State<App>, headers: HeaderMap) -> Response {
+    serveer_pagina(&app, &headers)
 }
 
 async fn inzicht_bestand(State(app): State<App>, headers: HeaderMap, Path(pad): Path<String>) -> Response {
-    if !auth_ok(&headers, &app.cfg) {
-        return geen_toegang();
+    match pad.as_str() {
+        "index.html" => serveer_pagina(&app, &headers),
+        // Statische hulpmiddelen mogen zonder login (bevatten geen gegevens); de loginpagina heeft ze nodig.
+        "inzicht.css" | "inzicht.js" | "login.js" => serveer_bestand(&app, &pad),
+        _ => (StatusCode::NOT_FOUND, "Niet gevonden\n").into_response(),
     }
-    let bestand = match pad.as_str() {
-        "index.html" | "inzicht.css" | "inzicht.js" => pad.as_str(),
-        _ => return (StatusCode::NOT_FOUND, "Niet gevonden\n").into_response(),
-    };
-    serveer_bestand(&app, bestand)
 }
 
 fn router(app: App) -> Router {
@@ -437,6 +551,8 @@ fn router(app: App) -> Router {
         .route("/api/analyse/bezoek", post(bezoek))
         .route("/api/analyse/verblijf", post(verblijf))
         .route("/api/analyse/klik", post(klik))
+        .route("/api/analyse/inloggen", post(api_inloggen))
+        .route("/api/analyse/uitloggen", post(api_uitloggen))
         .route("/api/analyse/dashboard", get(api_dashboard))
         .route("/api/analyse/bezoeker", get(api_bezoeker))
         .route("/api/analyse/export.csv", get(api_export))
@@ -506,6 +622,7 @@ mod tests {
             dbip_city: None,
             dbip_asn: None,
             bewaar_dagen: 730,
+            cookie_secure: false,
         };
         App {
             cfg: Arc::new(cfg),
@@ -518,12 +635,125 @@ mod tests {
     #[tokio::test]
     async fn dashboard_vraagt_login() {
         let app = test_app();
-        let antwoord = router(app)
+        let router = router(app);
+        let antwoord = router
+            .clone()
             .oneshot(Request::builder().uri("/api/analyse/dashboard").body(axum::body::Body::empty()).unwrap())
             .await
             .unwrap();
         assert_eq!(antwoord.status(), StatusCode::UNAUTHORIZED);
-        assert!(antwoord.headers().contains_key(header::WWW_AUTHENTICATE));
+        // Geen native browserpopup: het dashboard heeft een eigen loginpagina.
+        assert!(!antwoord.headers().contains_key(header::WWW_AUTHENTICATE));
+
+        let loginpagina = router
+            .oneshot(Request::builder().uri("/inzicht/").body(axum::body::Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(loginpagina.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(loginpagina.into_body(), 1024 * 1024).await.unwrap();
+        let html = String::from_utf8_lossy(&body);
+        assert!(html.contains("login-form"));
+        assert!(!html.contains("id=\"kpis\""));
+    }
+
+    #[tokio::test]
+    async fn login_met_sessiecookie() {
+        let app = test_app();
+        let router = router(app);
+
+        let fout = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/analyse/inloggen")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(r#"{"gebruiker":"patrick","wachtwoord":"verkeerd"}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(fout.status(), StatusCode::UNAUTHORIZED);
+
+        let login = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/analyse/inloggen")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(r#"{"gebruiker":"patrick","wachtwoord":"geheim"}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(login.status(), StatusCode::OK);
+        let cookie = login
+            .headers()
+            .get(header::SET_COOKIE)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap()
+            .to_string();
+        assert!(cookie.starts_with("hp_inzicht="));
+
+        let dashboard = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/inzicht/")
+                    .header("cookie", &cookie)
+                    .body(axum::body::Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(dashboard.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(dashboard.into_body(), 1024 * 1024).await.unwrap();
+        assert!(String::from_utf8_lossy(&body).contains("id=\"kpis\""));
+
+        let api = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/analyse/dashboard?dagen=7")
+                    .header("cookie", &cookie)
+                    .body(axum::body::Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(api.status(), StatusCode::OK);
+
+        let uitloggen = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/analyse/uitloggen")
+                    .header("cookie", &cookie)
+                    .body(axum::body::Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(uitloggen.status(), StatusCode::NO_CONTENT);
+        assert!(uitloggen.headers().get(header::SET_COOKIE).is_some());
+
+        let na = router
+            .oneshot(
+                Request::builder()
+                    .uri("/api/analyse/dashboard")
+                    .header("cookie", &cookie)
+                    .body(axum::body::Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(na.status(), StatusCode::UNAUTHORIZED);
     }
 
     #[tokio::test]

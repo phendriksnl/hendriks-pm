@@ -150,7 +150,11 @@ async function laad() {
       headers: { Accept: "application/json" },
       cache: "no-store",
     });
-    if (antwoord.status === 401) throw new Error("Niet ingelogd. Herlaad de pagina en log opnieuw in.");
+    if (antwoord.status === 401) {
+      // Sessie verlopen of uitgelogd: naar de loginpagina.
+      window.location.replace("/inzicht/");
+      return;
+    }
     if (!antwoord.ok) throw new Error(`De server gaf status ${antwoord.status}.`);
     data = await antwoord.json();
     $("melding").hidden = true;
@@ -588,6 +592,11 @@ async function openDetail(id) {
       headers: { Accept: "application/json" },
       cache: "no-store",
     });
+    if (antwoord.status === 401) {
+      sluitDetail();
+      window.location.replace("/inzicht/");
+      return;
+    }
     if (!antwoord.ok) throw new Error(antwoord.status === 404 ? "Bezoeker niet gevonden." : `Server gaf status ${antwoord.status}.`);
     const detail = await antwoord.json();
     if (token !== detailToken) return;
@@ -717,6 +726,14 @@ document.querySelector(".periodes").addEventListener("click", (e) => {
 
 $("vernieuw").addEventListener("click", () => laad());
 $("zoek").addEventListener("input", () => renderWie());
+$("uitloggen")?.addEventListener("click", async () => {
+  const knop = $("uitloggen");
+  knop.disabled = true;
+  try {
+    await fetch("/api/analyse/uitloggen", { method: "POST", credentials: "same-origin" });
+  } catch { /* gewoon naar de loginpagina */ }
+  window.location.replace("/inzicht/");
+});
 
 laad();
 setInterval(() => {

@@ -62,3 +62,7 @@ CREATE TABLE IF NOT EXISTS klikken (
 );
 CREATE INDEX IF NOT EXISTS idx_klikken_tijd ON klikken(tijd);
 CREATE INDEX IF NOT EXISTS idx_klikken_bezoeker ON klikken(bezoeker_id, tijd);
+CREATE TABLE IF NOT EXISTS beheer_sessies (
+    token TEXT PRIMARY KEY,
+    verloopt INTEGER NOT NULL
+);

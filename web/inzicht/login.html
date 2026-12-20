@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07090c">
+<title>Inloggen · hendriks.pm</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/inzicht/inzicht.css">
+</head>
+<body class="login-pagina">
+<main class="login-wrap">
+  <div class="login-kaart">
+    <a class="merk" href="/" aria-label="Terug naar hendriks.pm"><span class="merk-ph">PH</span><span>Inzicht</span><span class="merk-sub">hendriks.pm</span></a>
+    <p class="kicker">Privé-dashboard</p>
+    <h1>Inloggen</h1>
+    <p class="lead">Bekijk wie je portfolio heeft bezocht: locaties, netwerken, bronnen, pagina's en doorkliks.</p>
+    <form id="login-form" class="login-form" novalidate>
+      <label for="gebruiker">Gebruiker
+        <input id="gebruiker" name="gebruiker" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" value="patrick" required autofocus>
+      </label>
+      <label for="wachtwoord">Wachtwoord
+        <input id="wachtwoord" name="wachtwoord" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="knop primair" id="login-knop" type="submit">Inloggen</button>
+      <p class="login-fout" id="login-fout" role="alert" hidden></p>
+    </form>
+    <p class="login-voet">Na inloggen blijf je 30 dagen ingelogd met een beveiligde, HttpOnly-sessiecookie. Geen tracking door derden.</p>
+  </div>
+</main>
+<script type="module" src="/inzicht/login.js"></script>
+</body>
+</html>

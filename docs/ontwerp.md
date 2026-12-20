@@ -13,7 +13,7 @@ leidinggevenden (willen zien wat hij bouwt). Bron van alle inhoud: de tekst "Por
 - Geen tracking door derden, geen cookies, externe fonts of CDN's. Geen telefoonnummer en geen straatnaam (alleen
   "Sneek, Nederland"). Wel sinds 2026-12-20 eigen, eerste-partij bezoekersstatistiek voor de eigenaar (zie
   [INZICHT.md](INZICHT.md)): anonieme browser-ID in `localStorage`, geen volledige IP-adressen, DNT/GPC gerespecteerd
-  en het dashboard staat achter HTTP Basic Auth.
+  en het dashboard staat achter een eigen loginpagina met sessiecookie (Basic Auth voor scripts kan ook).
 
 ## Gekozen aanpak (A + effectlaag)
 Overwogen: (A) statische HTML uit een eigen Rust-generator met Rust/WASM-onderdelen, (B) volledige Leptos/Yew-app in
