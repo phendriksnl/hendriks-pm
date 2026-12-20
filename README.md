@@ -19,7 +19,11 @@ Ontwerp en keuzes: [docs/ontwerp.md](docs/ontwerp.md).
   en fps.
 - **Lab:** een vereenvoudigde FLEX-zender/ontvanger in Rust/WebAssembly (2-FSK, BCH(31,21), interleaving, ruis),
   plus interactieve pagina's over inverse kinematica en robotica (lidar, radar, point clouds, SLAM).
-- Geen tracking, cookies, externe fonts of CDN's.
+- **Inzicht (`/inzicht/`):** eerste-partij bezoekersstatistiek en een met HTTP Basic Auth beveiligd dashboard:
+  wie (anonieme bezoekers-ID), waar (stad/netwerk via lokale DB-IP-database), wanneer (heatmap) en wat (pagina's,
+  bronnen, campagnes, scroll, doorkliks). Geen cookies, geen volledige IP-adressen, geen externe partijen;
+  DNT/GPC wordt gerespecteerd. Uitleg: [docs/INZICHT.md](docs/INZICHT.md).
+- Geen tracking door derden, geen cookies, externe fonts of CDN's.
 
 | Projectpagina | Blogpost |
 |---|---|
@@ -42,15 +46,17 @@ flowchart LR
         wasm["cargo build --target wasm32<br/>(+ wasm-opt als aanwezig)"]
         gen["bouw/ (Rust-generator)<br/>Markdown + TOML → HTML, MathML"]
     end
-    dist["dist/<br/>HTML, JSON-LD, sitemap,<br/>Atom-feed, build.json, flex.wasm"]
-    rol["./rol-uit.sh<br/>upload via dienst-route"]
+    inzicht["inzicht/<br/>Rust-server: collector + dashboard<br/>SQLite + DB-IP Lite"]
+    dist["dist/<br/>HTML, JSON-LD, sitemap,<br/>Atom-feed, build.json, flex.wasm,<br/>/inzicht/"]
+    rol["./rol-uit.sh<br/>site + musl-binary via dienst-route"]
     live["hendriks.pm<br/>NixOS-container met Caddy<br/>achter Caddy-edge (TLS)"]
-    browser["Browser<br/>HTML zonder JS +<br/>WebGL2-effecten, inspector, lab"]
+    browser["Browser<br/>HTML zonder JS +<br/>WebGL2-effecten, inspector, lab,<br/>anonieme statistiek"]
 
     flexsrc --> test --> wasm --> dist
     inhoud --> gen
     web --> gen
     gen --> dist
+    inzicht --> rol
     dist --> rol --> live --> browser
 ```
 
@@ -61,20 +67,26 @@ flowchart LR
 - `bouw/`: Rust-generator die van `inhoud/` + `web/` een statische site in `dist/` maakt (HTML, JSON-LD, sitemap,
   Atom-feed, `build.json` voor de inspector).
 - `flex/`: vereenvoudigde FLEX-zender/ontvanger in Rust → `flex.wasm` (lab, `/lab/flex/`), zonder wasm-bindgen.
-- `web/`: CSS, JavaScript (effecten, showcase, inspector, cv-filter, lab) en afbeeldingen.
-- `docs/`: [ontwerp](docs/ontwerp.md) en de afbeeldingen voor deze README (`docs/img/`).
+- `inzicht/`: Rust-server voor eerste-partij statistiek: collector (`/api/analyse/*`), SQLite, GeoIP en het private
+  dashboard (`/inzicht/`). zie [docs/INZICHT.md](docs/INZICHT.md).
+- `web/`: CSS, JavaScript (effecten, showcase, inspector, cv-filter, lab, `analyse.js`) en afbeeldingen;
+  `web/inzicht/` bevat de dashboardpagina.
+- `docs/`: [ontwerp](docs/ontwerp.md), [inzicht](docs/INZICHT.md) en de afbeeldingen voor deze README (`docs/img/`).
 - `bouw.sh`, `rol-uit.sh`: bouwen en uitrollen.
 
 ## Werken
-Nodig: Rust met het target `wasm32-unknown-unknown`; `wasm-opt` is optioneel.
+Nodig: Rust met de targets `wasm32-unknown-unknown` en `x86_64-unknown-linux-musl`, plus `cargo-zigbuild` en `zig`
+voor de inzicht-server; `wasm-opt` is optioneel.
 
 ```sh
 ./bouw.sh                                   # tests, wasm en site → dist/
-(cd dist && python3 -m http.server 8000)    # lokaal bekijken
-./rol-uit.sh                                # bouwen + live zetten
+(cd dist && python3 -m http.server 8000)    # lokaal bekijken (zonder collector)
+./rol-uit.sh                                # site + inzicht-server bouwen en live zetten
 ```
-`rol-uit.sh` uploadt `dist/` met de dienst-route uit de (aparte) homelab-repo en werkt dus alleen op de eigen
-machine. Hosting: zie [docs/ontwerp.md](docs/ontwerp.md#hosting).
+`rol-uit.sh` uploadt `dist/` en de musl-binary van `inzicht` via de dienst-route uit de (aparte) homelab-repo en
+werkt vanaf de desktop (directe SSH naar CT 137) of vanaf de werkplek (via Proxmox-host slachtedyk). Hosting: zie
+[docs/ontwerp.md](docs/ontwerp.md#hosting). Dashboard: https://hendriks.pm/inzicht/ (inloggegevens staan op de
+werkplek in `~/.config/homelab/geheimen.env`, niet in deze repo).
 
 Nieuwe blogpost: `inhoud/blog/JJJJ-MM-DD-slug.md` met een kop (`titel`, `datum`, `samenvatting`, `tags`, optioneel
 `scene` = raster|waterval|netwerk|golven|sterren), dan `./rol-uit.sh`.

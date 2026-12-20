@@ -448,10 +448,11 @@ fn pagina(c: &Ctx, m: &Meta, inhoud: &str) -> String {
   <div class="voet-in">
     <p><strong>{naam}</strong> · {titel_kort} · {woonplaats}</p>
     <p><a href="mailto:{email}">{email}</a> · <a href="{linkedin}" rel="me">LinkedIn</a> · <a href="{github}" rel="me">GitHub</a> · <a href="/blog/feed.xml">Atom-feed</a> · <a href="/cv/">Cv</a></p>
-    <p class="klein">Statische HTML uit een eigen Rust-generator, effecten in WebGL2 en Rust/WebAssembly. Geen cookies, geen tracking. Druk <kbd>S</kbd> voor de showcase of <kbd>I</kbd> voor de inspector.</p>
+    <p class="klein">Statische HTML uit een eigen Rust-generator, effecten in WebGL2 en Rust/WebAssembly. Eigen, privacyvriendelijke statistiek: een anonieme bezoekers-ID in je browser, geen cookies en geen externe partijen (DNT/GPC wordt gerespecteerd). Druk <kbd>S</kbd> voor de showcase of <kbd>I</kbd> voor de inspector.</p>
   </div>
 </footer>
 <script type="module" src="{app}"></script>
+<script type="module" src="{analyse}"></script>
 {extra}
 </body>
 </html>
@@ -463,6 +464,7 @@ fn pagina(c: &Ctx, m: &Meta, inhoud: &str) -> String {
         soort = m.soort,
         css = c.asset("css/site.css"),
         app = c.asset("js/app.js"),
+        analyse = c.asset("js/analyse.js"),
         scene = m.scene,
         titel_kort = esc(&s.titel),
         woonplaats = esc(&s.woonplaats),
@@ -1630,7 +1632,11 @@ fn main() {
     }
     sitemap.push_str("</urlset>\n");
     schrijf(&dist, "/sitemap.xml", &sitemap);
-    schrijf(&dist, "/robots.txt", &format!("User-agent: *\nAllow: /\nSitemap: {}/sitemap.xml\n", site.url));
+    schrijf(
+        &dist,
+        "/robots.txt",
+        &format!("User-agent: *\nAllow: /\nDisallow: /inzicht/\nDisallow: /api/\nSitemap: {}/sitemap.xml\n", site.url),
+    );
 
     // Build-info voor de System Inspector (na alle andere bestanden, zodat de groottes kloppen).
     let mut bestanden = Vec::new();
