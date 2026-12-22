@@ -9,6 +9,9 @@ stack = ["ATAK / Cursor on Target", "OpenTAKServer", "RabbitMQ", "Rust", "egui/W
 domeinen = ["software", "infra"]
 scene = "netwerk"
 +++
+> **Update (december 2026):** de losse OpenTAKServer + RabbitMQ-opzet hieronder is inmiddels vervangen door mijn
+> eigen open-source server **[SkirmTAK](/projecten/skirmtak/)** (één statische Rust-binary).
+
 Mijn hobby is airsoft: een tactisch teamspel met replica's die plastic kogeltjes schieten. Ik speel in een
 klein team met vrienden. Wat het spel interessant maakt, is samenwerken: wie staat waar, waar zit de tegenstander,
 wie heeft hulp nodig. Daar is professionele software voor: **ATAK** (Android Team Awareness Kit), oorspronkelijk
