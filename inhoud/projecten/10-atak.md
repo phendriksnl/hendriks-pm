@@ -1,16 +1,18 @@
 +++
 titel = "TAK-server en live dashboard voor mijn airsoftteam"
 kort = "Een eigen TAK-server voor ATAK op de telefoons van mijn airsoftteam, met een live kaartdashboard in Rust/WASM, een commandopost, spraak en een koppeling met Meshtastic."
-status = "Actief, hobbyproject (sinds november 2026)"
+status = "Opgevolgd door SkirmTAK (december 2026)"
 afbeelding = "atak-kaart.webp"
 alt = "Patrick in airsoft-uitrusting met een replica-geweer voor een oude legervrachtwagen"
 rol = "Opzet, architectuur en eigen software"
-stack = ["ATAK / Cursor on Target", "OpenTAKServer", "RabbitMQ", "Rust", "egui/WASM", "MediaMTX", "Mumble", "Meshtastic", "Kanidm"]
+stack = ["ATAK / Cursor on Target", "SkirmTAK", "Rust", "egui/WASM", "MediaMTX", "Mumble", "Meshtastic", "RTL-SDR / PMR446"]
 domeinen = ["software", "infra"]
 scene = "netwerk"
 +++
-> **Update (december 2026):** de losse OpenTAKServer + RabbitMQ-opzet hieronder is inmiddels vervangen door mijn
-> eigen open-source server **[SkirmTAK](/projecten/skirmtak/)** (één statische Rust-binary).
+> **Opgevolgd door [SkirmTAK](/projecten/skirmtak/):** sinds december 2026 draait ons team [PewPatrol](https://pewpatrol.nl)
+> niet meer op losse OpenTAKServer- en RabbitMQ-containers, maar op mijn eigen open-source Rust-server
+> **[SkirmTAK](https://skirmtak.com)** ([GitHub](https://github.com/phendriksnl/skirmtak), [blogpost](/blog/skirmtak-van-teamtool-naar-een-binary/)).
+> Deze pagina beschrijft de oorspronkelijke opzet waar dat uit is gegroeid.
 
 Mijn hobby is airsoft: een tactisch teamspel met replica's die plastic kogeltjes schieten. Ik speel in een
 klein team met vrienden. Wat het spel interessant maakt, is samenwerken: wie staat waar, waar zit de tegenstander,
