@@ -678,7 +678,7 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
       <a class="knop primair" href="/cv/">Volledig interactief CV &amp; PDF-print →</a>
       <a class="knop" href="https://wiegers.barfu.nl/cv/cv_patrick_2026_web.tex" download>Download LaTeX CV (.tex)</a>
       <a class="knop" href="/publicaties/">Publicatie (CERN CHEP)</a>
-      <a class="knop" href="/lab/">Interactief Lab (FLEX / IK / SLAM)</a>
+      <a class="knop" href="/lab/">Interactief Lab (FLEX / IK / SLAM / taxonomie)</a>
     </p>
   </div>
 </section>
@@ -717,7 +717,7 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
           <li><a href="https://kaartpraat.nl/" target="_blank" rel="noopener">kaartpraat.nl</a> <span class="meta">Kaartpraat</span></li>
           <li><a href="https://barfu.nl/" target="_blank" rel="noopener">barfu.nl</a> <span class="meta">Visuals &amp; Beatbaan</span></li>
           <li><a href="https://escalatieplanner.nl/" target="_blank" rel="noopener">escalatieplanner.nl</a> <span class="meta">EscalatiePlanner</span></li>
-          <li><a href="/lab/">/lab/</a> <span class="meta">FLEX, IK &amp; Robotica-lab</span></li>
+          <li><a href="/lab/">/lab/</a> <span class="meta">FLEX, IK, robotica, taxonomie &amp; veld</span></li>
         </ul>
       </div>
       <div class="links-kolom">
@@ -1293,7 +1293,9 @@ fn lab_index(c: &Ctx) -> String {
     let inhoud = r#"<section class="blok" data-scene="waterval"><div class="paneel"><h1>Lab</h1><p class="lead">Kleine, werkende experimenten die in je browser draaien, met de uitleg erbij.</p>
 <ul class="posts"><li><article><p class="meta">Rust · WebAssembly · DSP</p><h3><a href="/lab/flex/">FLEX-zender en -ontvanger</a></h3><p>Typ een P2000-achtig bericht, kies hoeveel ruis er op de lucht zit en kijk hoe de ontvanger het bericht uit de waterval terughaalt, inclusief foutcorrectie.</p></article></li>
 <li><article><p class="meta">JavaScript · Canvas · Robotica</p><h3><a href="/lab/ik/">Inverse kinematica: CCD en FABRIK</a></h3><p>Sleep het doel en kijk hoe een robotarm het volgt. Vergelijk twee klassieke algoritmes naast elkaar, of loop ze stap voor stap door.</p></article></li>
-<li><article><p class="meta">ROS 2 · Lidar · Radar · SLAM</p><h3><a href="/lab/robotica/">Robotica: lidar, radar, point clouds en SLAM</a></h3><p>Een robot die zelf een kaart maakt, een mmWave-radar met range-Doppler-kaart en een 3D point cloud die je met RANSAC en clustering tot objecten terugbrengt.</p></article></li></ul>
+<li><article><p class="meta">ROS 2 · Lidar · Radar · SLAM</p><h3><a href="/lab/robotica/">Robotica: lidar, radar, point clouds en SLAM</a></h3><p>Een robot die zelf een kaart maakt, een mmWave-radar met range-Doppler-kaart en een 3D point cloud die je met RANSAC en clustering tot objecten terugbrengt.</p></article></li>
+<li><article><p class="meta">SVG · Layout · Datavisualisatie</p><h3><a href="/lab/taxonomie/">Taxonomie: een kennisboom als Tree of Life</a></h3><p>150 ideeën uit mijn airsoftprojecten als cirkelvormige stamboom in iTOL-stijl. Klik een tak om in te zoomen, zoek, en volg welke ideeën op elkaar wachten.</p></article></li>
+<li><article><p class="meta">GNSS · LoRa · Airsoft</p><h3><a href="/lab/veld/">Veldlab: GPS-inmeten en LoRa-zendtijd</a></h3><p>Waarom langer meten maar tot een grens helpt (bias tegenover witte ruis, RTK), en hoeveel posities twintig spelers over LoRa kwijt kunnen binnen de duty cycle.</p></article></li></ul>
 <p>Ook leuk: druk op <kbd>S</kbd> voor de showcase-modus met alle achtergrondeffecten, of op <kbd>I</kbd> voor de System Inspector.</p></div></section>"#;
     pagina(
         c,
@@ -1473,6 +1475,109 @@ fn lab_robotica(c: &Ctx) -> String {
     )
 }
 
+fn lab_taxonomie(c: &Ctx) -> String {
+    const TAX: &str = r##"<div class="lab-widget tax-widget" id="tax-paneel" hidden>
+  <div class="ik-bediening">
+    <label>Zoeken <input type="search" id="tax-zoek" placeholder="bijv. mesh, drone, SOS" autocomplete="off"></label>
+    <label>Kleur <select id="tax-kleur"><option value="tak">per tak</option><option value="status">per status</option></select></label>
+    <label class="vink"><input type="checkbox" id="tax-relaties"> Alle verbanden tonen</label>
+    <div class="ik-knoppen"><button type="button" class="knop" id="tax-terug" disabled>↑ Uitzoomen</button></div>
+  </div>
+  <p class="tax-pad meta" id="tax-pad" aria-live="polite"></p>
+  <div class="tax-duo">
+    <svg id="tax-svg" viewBox="0 0 1000 1000" role="img" aria-label="Radiale boom van de airsoft kennis- en ideeënboom. Klik op een tak om in te zoomen."></svg>
+    <aside class="tax-zij">
+      <div class="tax-info" id="tax-info" aria-live="polite"></div>
+      <p class="meta">Takken</p>
+      <ul class="tax-legenda" id="tax-legenda"></ul>
+    </aside>
+  </div>
+  <p class="ik-stats lab-stats tax-stats" id="tax-stats"></p>
+</div>"##;
+    let uitleg = markdown(include_str!("../../inhoud/lab/taxonomie.md")).replace("<!--TAX-->", TAX);
+    let inhoud = format!(
+        r##"<article class="artikel lab" data-scene="sterren">
+<header class="paneel">
+  <p class="meta"><a href="/lab/">Lab</a> / SVG · Layout · Datavisualisatie</p>
+  <h1>Taxonomie: een kennisboom als Tree of Life</h1>
+  <p class="lead">150 ideeën uit mijn airsoftprojecten als cirkelvormige stamboom. Klik een tak om in te zoomen, zoek, en volg de verbanden tussen ideeën.</p>
+</header>
+<noscript><section class="paneel"><p>De boom heeft JavaScript nodig; de uitleg werkt ook zonder.</p></section></noscript>
+<section class="paneel proza robotica">
+{uitleg}
+</section>
+</article>"##
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: "/lab/taxonomie/",
+            titel: format!("Taxonomie: een kennisboom als Tree of Life | {}", c.site.naam),
+            beschrijving: "Interactieve radiale boom (iTOL-stijl) van 150 ideeën uit SkirmTAK en de airsofthobby: inzoomen per tak, zoeken, status en afhankelijkheden, met uitleg over de layout.".into(),
+            scene: "sterren",
+            soort: "article",
+            jsonld: vec![],
+            extra_js: &["js/lab-taxonomie.js"],
+        },
+        &inhoud,
+    )
+}
+
+fn lab_veld(c: &Ctx) -> String {
+    const GPS: &str = r##"<div class="lab-widget" id="w-gps">
+  <div class="ik-bediening">
+    <label>Ontvanger <select id="gps-ontvanger"><option value="open">Telefoon, open veld</option><option value="bos">Telefoon, tussen bomen</option><option value="los">Losse GNSS-module (dual-band)</option><option value="rtk">RTK-fix</option></select></label>
+    <label>Snelheid <select id="gps-snel"><option value="1">1×</option><option value="4" selected>4×</option><option value="15">15×</option></select></label>
+    <div class="ik-knoppen"><button type="button" class="knop primair" id="gps-speel">Pauze</button> <button type="button" class="knop" id="gps-reset">Opnieuw meten</button></div>
+  </div>
+  <figure><canvas id="gps-doek" width="720" height="400" aria-label="Metingen rond de echte plek, met het lopende gemiddelde"></canvas><figcaption>Elke stip is één meting (1 per seconde). Wit kruis: de echte plek. Oranje: het gemiddelde tot nu toe.</figcaption></figure>
+  <figure><canvas id="gps-grafiek" width="720" height="170" aria-label="Fout van het gemiddelde door de tijd"></canvas><figcaption>Hoe ver het gemiddelde ernaast zit, tegen de verwachting als alle ruis wit zou zijn.</figcaption></figure>
+  <p class="ik-stats lab-stats" id="gps-stats" aria-live="off"></p>
+</div>"##;
+    const LORA: &str = r##"<div class="lab-widget" id="w-lora">
+  <div class="ik-bediening">
+    <label>Preset <select id="lora-preset"><option value="longfast">Meshtastic LongFast</option><option value="mediumfast">Meshtastic MediumFast</option><option value="shortfast">Meshtastic ShortFast</option><option value="meshcore">MeshCore EU (smal)</option><option value="eigen">Eigen instelling</option></select></label>
+    <label>Spreading factor <output id="lora-sf-uit">SF11</output><input type="range" id="lora-sf" min="7" max="12" value="11"></label>
+    <label>Bandbreedte <select id="lora-bw"><option value="62.5">62,5 kHz</option><option value="125">125 kHz</option><option value="250" selected>250 kHz</option></select></label>
+    <label>Coding rate <select id="lora-cr"><option value="5" selected>4/5</option><option value="6">4/6</option><option value="7">4/7</option><option value="8">4/8</option></select></label>
+    <label>Preambule <select id="lora-pre"><option value="8">8 symbolen</option><option value="16" selected>16 symbolen</option></select></label>
+    <label>Bericht <output id="lora-pl-uit">40 B</output><input type="range" id="lora-pl" min="8" max="240" value="40"></label>
+    <label>Duty cycle <select id="lora-dc"><option value="0.1">0,1%</option><option value="1" selected>1%</option><option value="10">10%</option></select></label>
+    <label>Spelers <output id="lora-spelers-uit">20</output><input type="range" id="lora-spelers" min="1" max="60" value="20"></label>
+    <label>Elke <output id="lora-int-uit">10 s</output><input type="range" id="lora-int" min="2" max="120" value="10"></label>
+  </div>
+  <div class="radar-info" id="lora-info" aria-live="polite"></div>
+  <figure><canvas id="lora-doek" width="720" height="210" aria-label="Een minuut kanaal: elke rij is een speler, rood is een botsing"></canvas><figcaption>Een gesimuleerde minuut op het kanaal: elke rij is een speler, elk blokje een bericht. Rood = overlapt met een ander bericht.</figcaption></figure>
+</div>"##;
+    let uitleg = markdown(include_str!("../../inhoud/lab/veld.md")).replace("<!--GPS-->", GPS).replace("<!--LORA-->", LORA);
+    let inhoud = format!(
+        r##"<article class="artikel lab" data-scene="waterval">
+<header class="paneel">
+  <p class="meta"><a href="/lab/">Lab</a> / GNSS · LoRa · Airsoft</p>
+  <h1>Veldlab: GPS-inmeten en LoRa-zendtijd</h1>
+  <p class="lead">Waarom langer meten maar tot een grens helpt, en waarom twintig spelers op LoRa een rekensom is. Twee modellen uit het werk aan SkirmTAK en mijn velden.</p>
+</header>
+<noscript><section class="paneel"><p>De modellen hebben JavaScript nodig; de uitleg werkt ook zonder.</p></section></noscript>
+<section class="paneel proza robotica">
+{uitleg}
+</section>
+</article>"##
+    );
+    pagina(
+        c,
+        &Meta {
+            pad: "/lab/veld/",
+            titel: format!("Veldlab: GPS-inmeten en LoRa-zendtijd | {}", c.site.naam),
+            beschrijving: "Interactief: GPS-ruis en bias middelen (σ/√N versus Gauss-Markov), RTK, en LoRa-zendtijd, duty cycle en ALOHA-botsingen voor een airsoftveld vol spelers.".into(),
+            scene: "waterval",
+            soort: "article",
+            jsonld: vec![],
+            extra_js: &["js/lab-veld.js"],
+        },
+        &inhoud,
+    )
+}
+
 fn markdown_wiskunde(html: &str) -> String {
     let mut o = String::new();
     let mut rest = html;
@@ -1604,7 +1709,7 @@ fn main() {
     let domeinen = site.domein.iter().map(|d| (d.id.clone(), d.clone())).collect();
     let c = Ctx { site: &site, versies, domeinen };
 
-    let mut paden: Vec<String> = vec!["/".into(), "/cv/".into(), "/projecten/".into(), "/publicaties/".into(), "/blog/".into(), "/lab/".into(), "/lab/flex/".into(), "/lab/ik/".into(), "/lab/robotica/".into()];
+    let mut paden: Vec<String> = vec!["/".into(), "/cv/".into(), "/projecten/".into(), "/publicaties/".into(), "/blog/".into(), "/lab/".into(), "/lab/flex/".into(), "/lab/ik/".into(), "/lab/robotica/".into(), "/lab/taxonomie/".into(), "/lab/veld/".into()];
     schrijf(&dist, "/", &home(&c, &cv, &projecten, &posts));
     schrijf(&dist, "/cv/", &cv_pagina(&c, &cv, &projecten));
     schrijf(&dist, "/projecten/", &projecten_index(&c, &projecten));
@@ -1625,6 +1730,8 @@ fn main() {
     schrijf(&dist, "/lab/flex/", &lab_flex(&c));
     schrijf(&dist, "/lab/ik/", &lab_ik(&c));
     schrijf(&dist, "/lab/robotica/", &lab_robotica(&c));
+    schrijf(&dist, "/lab/taxonomie/", &lab_taxonomie(&c));
+    schrijf(&dist, "/lab/veld/", &lab_veld(&c));
     schrijf(&dist, "/404.html", &niet_gevonden(&c));
     let mut sitemap = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
     for p in &paden {

@@ -24,4 +24,6 @@ snel onoverzichtelijk. Daarom bouwde ik een **eigen interactieve taxonomie-visua
 ## Eén herbruikbare generator
 De visualizer werkt zowel voor het **overkoepelende projectoverzicht** (40 projecten uit `projecten.psv` en `books.psv`,
 met een opgeschoonde publieke variant zonder interne links) als voor **afzonderlijke ideeënbomen** zoals de
-airsoft-/SkirmTAK-kennisboom (195 knopen in 12+ takken, inclusief afhankelijkheden *vereist / maakt mogelijk*).
+airsoft-/SkirmTAK-kennisboom (230 knopen in zes domeinen, inclusief afhankelijkheden *vereist / maakt mogelijk*).
+
+Het publieke deel van die airsoftboom (150 knopen) staat als eigen, interactieve versie in het lab: [Taxonomie: een kennisboom als Tree of Life](/lab/taxonomie/), met inzoomen per tak, zoeken en de uitleg van de radiale layout. Het verhaal erachter: [Veldlab: één bron voor een wiki, een boek en een taxonomie](/blog/veldlab-een-bron-voor-wiki-boek-en-taxonomie/).
