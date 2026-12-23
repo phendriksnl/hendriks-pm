@@ -293,9 +293,7 @@ body.showcase .kop { background: rgba(7, 9, 12, .35); }
 @keyframes dyson-draai { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .dyson-baan { animation: none; } }
 
-/* Actueel / Sollicitatie, CV in het kort & Directe links */
-.actueel-paneel { border-top: 3px solid var(--amber); }
-.actueel-badge { color: var(--amber); font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 .35rem; }
+/* CV in het kort & Directe links */
 .cv-kort-lijst { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; gap: .55rem; }
 .cv-kort-lijst li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: .25rem 1rem; padding-bottom: .5rem; border-bottom: 1px solid rgba(120, 160, 190, 0.12); align-items: baseline; }
 .cv-kort-lijst li:last-child { border-bottom: 0; padding-bottom: 0; }

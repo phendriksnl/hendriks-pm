@@ -155,21 +155,21 @@ titel = "Legacy apparatuur & sensoren simpel op één open databus"
 domein = "architectuur"
 vraagstuk = "Weegcellen, oude PLC-registers, /sys-sensoren en losse logs praten elk hun eigen taal — en per sensor maatwerk schrijven is duur en kwetsbaar."
 aanpak = "Ik zet één lichte statische binary + een paar regels config.toml tussen het apparaat en een open bus (Eclipse Zenoh / Prometheus / MQTT). Bestaande regelingen en safety blijven ongemoeid."
-projecten = ["wiegers-scada-zenoh", "minethius", "p2000"]
+projecten = ["minethius", "zenoh-architectuur", "p2000"]
 
 [[oplossing]]
 titel = "Rustige, snelle operator- & statusschermen (HMI / UI)"
 domein = "software"
 vraagstuk = "Drukke dashboards vol knipperende kleuren leiden af, en zware browserstapels draaien traag op compacte panel-PC's of kleine displays."
 aanpak = "ISA-101 principe (rustig als alles goed gaat, direct zichtbaar bij afwijking), gebouwd in Rust/WASM of direct op de Linux-framebuffer (/dev/fb0) en kleine statusdisplays — uit één overzichtelijke codebase."
-projecten = ["wiegers-scada-zenoh", "vertoon", "ledblok"]
+projecten = ["vertoon", "ledblok", "skirmtak"]
 
 [[oplossing]]
 titel = "Veilige multi-site netwerken & reproduceerbaar beheer"
 domein = "infra"
 vraagstuk = "Losse klant-VPN's, subnetconflicten, handmatig ingerichte servers en drift maken remote ondersteuning en herstel na jaren foutgevoelig."
 aanpak = "Eén versleutelde ZeroTier-overlay (nul open poorten), declaratieve NixOS-configuratie in Git, kruislingse ZFS-back-ups en gecontroleerde toegang met ACL's en single sign-on."
-projecten = ["homelab", "spil-en-edge", "wiegers-scada-zenoh"]
+projecten = ["homelab", "spil-en-edge", "zenoh-architectuur"]
 
 [[oplossing]]
 titel = "End-to-end van fysiek RF-/embedded-signaal tot webplatform"

@@ -626,23 +626,8 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
   <p class="hero-titel">{titel} <span>| {ondertitel}</span></p>
   <p class="hero-tag">{tagline}</p>
   {kern}
-  <p class="cta"><a class="knop primair" href="/cv/">Bekijk mijn cv</a> <a class="knop" href="https://wiegers.barfu.nl/" target="_blank" rel="noopener">Live demo (Wiegers) →</a> <a class="knop" href="/projecten/">Projecten</a> <a class="knop" href="/lab/">Lab</a> <a class="knop" href="{linkedin}" rel="me">LinkedIn</a> <a class="knop" href="{github}" rel="me">GitHub</a> <a class="knop" href="mailto:{email}">Mail mij</a></p>
+  <p class="cta"><a class="knop primair" href="/cv/">Bekijk mijn cv</a> <a class="knop" href="/projecten/">Projecten</a> <a class="knop" href="/lab/">Lab</a> <a class="knop" href="{linkedin}" rel="me">LinkedIn</a> <a class="knop" href="{github}" rel="me">GitHub</a> <a class="knop" href="mailto:{email}">Mail mij</a></p>
   <p class="meta nu">Nu: {rol} bij {org}</p>
-</section>
-
-<section class="blok" data-scene="netwerk" aria-labelledby="actueel">
-  <div class="paneel actueel-paneel">
-    <p class="meta actueel-badge">Actueel · Sollicitatiegesprek maandag · Gorredijk (Friesland)</p>
-    <h2 id="actueel">Sollicitatie &amp; live demo: Wiegers Process Innovations</h2>
-    <p>Maandag ga ik in gesprek voor de functie <strong>Software Engineer / Inbedrijfsteller</strong> bij Wiegers Process Innovations. Speciaal voor dit gesprek bouwde ik een interactieve demonstratie rond een ISA-101 SCADA/HMI-interface, een lichte <strong>Eclipse Zenoh</strong>-databus (het <code>minethius</code>-principe), zero-loss HACCP-/CIP-logging en veilig remote beheer via <strong>ZeroTier</strong>.</p>
-    <p class="cta">
-      <a class="knop primair" href="https://wiegers.barfu.nl/" target="_blank" rel="noopener">Open live SCADA / Zenoh demo →</a>
-      <a class="knop" href="https://wiegers.barfu.nl/#samenvatting" target="_blank" rel="noopener">Management samenvatting</a>
-      <a class="knop" href="https://wiegers.barfu.nl/functie.html" target="_blank" rel="noopener">Vacature-match</a>
-      <a class="knop" href="https://wiegers.barfu.nl/werkwijze.html" target="_blank" rel="noopener">Werkwijze &amp; live cijfers</a>
-      <a class="knop" href="/projecten/wiegers-scada-zenoh/">Over deze demo</a>
-    </p>
-  </div>
 </section>
 
 <section class="blok" data-scene="netwerk" aria-labelledby="profiel">
@@ -676,7 +661,6 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
     </div>
     <p class="cta" style="margin-top: 1.2rem;">
       <a class="knop primair" href="/cv/">Volledig interactief CV &amp; PDF-print →</a>
-      <a class="knop" href="https://wiegers.barfu.nl/cv/cv_patrick_2026_web.tex" download>Download LaTeX CV (.tex)</a>
       <a class="knop" href="/publicaties/">Publicatie (CERN CHEP)</a>
       <a class="knop" href="/lab/">Interactief Lab (FLEX / IK / SLAM / taxonomie)</a>
     </p>
@@ -712,7 +696,6 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
       <div class="links-kolom">
         <h3>Live demo's &amp; eigen diensten</h3>
         <ul>
-          <li><a href="https://wiegers.barfu.nl/" target="_blank" rel="noopener">wiegers.barfu.nl</a> <span class="meta">SCADA/Zenoh demo WPI</span></li>
           <li><a href="https://p2000.barfu.nl/" target="_blank" rel="noopener">p2000.barfu.nl</a> <span class="meta">P2000 realtime</span></li>
           <li><a href="https://kaartpraat.nl/" target="_blank" rel="noopener">kaartpraat.nl</a> <span class="meta">Kaartpraat</span></li>
           <li><a href="https://barfu.nl/" target="_blank" rel="noopener">barfu.nl</a> <span class="meta">Visuals &amp; Beatbaan</span></li>
@@ -986,8 +969,6 @@ fn cv_pagina(c: &Ctx, cv: &Cv, projecten: &[Project]) -> String {
   <p class="meta"><a href="mailto:{email}">{email}</a> · {woonplaats} · <a href="{url}/">hendriks.pm</a> · <a href="{linkedin}" rel="me">linkedin.com/in/p-hendriks</a> · <a href="{github}" rel="me">github.com/phendriksnl</a></p>
   <p class="cv-acties" hidden><button type="button" class="knop primair" data-actie="print">Opslaan als pdf / printen</button></p>
   <p class="cta cv-links">
-    <a class="knop" href="https://wiegers.barfu.nl/cv/cv_patrick_2026_web.tex" download>Download LaTeX-bron (.tex)</a>
-    <a class="knop" href="https://wiegers.barfu.nl/" target="_blank" rel="noopener">Live SCADA/Zenoh demo (Wiegers) →</a>
     <a class="knop" href="/projecten/">Alle {aantal_proj} projecten</a>
     <a class="knop" href="/lab/">Interactief Lab</a>
   </p>
