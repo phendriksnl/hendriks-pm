@@ -4,7 +4,7 @@
     python3 scripts/taxonomie-data.py [pad naar airsoft-monorepo]   # standaard ~/projecten/airsoft
 
 Neemt alleen takken over die openbaar mogen (SkirmTAK is open source, plus de algemene takken over de hobby en
-radio), zonder doc-links, branches of interne adressen. Faalt als er toch iets intern-achtigs in de tekst staat.
+radio), met uitleg en alleen publieke doc-links (SkirmTAK op GitHub, open webpagina's), zonder branches of interne adressen. Faalt als er toch iets intern-achtigs in de tekst staat.
 Het resultaat wordt ingecheckt, zodat de site zonder de monorepo bouwt.
 """
 import importlib.util
@@ -16,7 +16,7 @@ import sys
 MONO = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/projecten/airsoft"))
 UIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "js", "taxonomie-data.js")
 PUBLIEK = {"st": "SkirmTAK", "hb": "Airsoft-hobby & speeldag", "rp": "Radio's & protocollen"}
-LEK = re.compile(r"10\.\d+\.\d+|\bCT ?\d{3}\b|barfu\.nl|veldlab\.|beta\.|app\.pewpatrol|@[\w-]{3,}|geheim|wachtwoord|"
+LEK = re.compile(r"10\.\d+\.\d+|\bCT ?\d{3}\b|barfu\.nl|veldlab\.|beta\.|app\.pewpatrol|@[\w-]{3,}|geheim|wachtwoord\s*[:=]|"
                  r"/home/|Lutjebroek|Blood ?Bounds|\bIan\b", re.I)
 
 
@@ -24,7 +24,10 @@ def laad():
     spec = importlib.util.spec_from_file_location("it", os.path.join(MONO, "skirmtak", "scripts", "idea-tree.py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
-    return m.laad(os.path.join(MONO, "veldlab", "boom", "bron.json"))
+    data = m.laad(os.path.join(MONO, "veldlab", "boom", "bron.json"))
+    sys.path.insert(0, os.path.join(MONO, "veldlab"))
+    import uitleg   # uitleg + doc-links per knoop; publiek=True laat wiki- en privé-repoverwijzingen weg
+    return uitleg.verrijk(data, publiek=True)
 
 
 def main():
@@ -43,8 +46,14 @@ def main():
 
     def schoon(k):
         uit = {"id": k["id"], "t": k["titel"], "s": k.get("status", "idee")}
-        if k.get("tekst"):
-            uit["x"] = k["tekst"]
+        if k.get("uitleg") or k.get("tekst"):
+            uit["x"] = k.get("uitleg") or k["tekst"]
+        docs = [[d["titel"], d["url"]] for d in k.get("docs", []) if d["url"].startswith("https://") and ".barfu.nl" not in d["url"]]
+        for titel, url in docs:
+            if LEK.search(titel) or LEK.search(url.replace("https://", "")):
+                fout.append(f'{k["id"]}: {titel} {url}')
+        if docs:
+            uit["d"] = docs
         if k.get("soort") == "keuze":
             uit["keuze"] = 1
         v = [x for x in k.get("vereist", []) if x in ids]

@@ -179,6 +179,7 @@ function start() {
     ui.info.innerHTML = `<p class="meta">${pad(k).slice(1, -1).map((x) => esc(x.t)).join(" › ") || "&nbsp;"}</p>` +
       `<h3>${esc(k.t)} <span class="tax-status" style="--k:${sk}">${sn}</span>${k.keuze ? ' <span class="tax-status" style="--k:#ffd166">keuzepunt</span>' : ""}</h3>` +
       (k.x ? `<p>${esc(k.x)}</p>` : "") +
+      (k.d ? `<p class="tax-docs">Lees meer: ${k.d.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join(" · ")}</p>` : "") +
       (k.k.length ? `<p class="meta">${k.k.length} subtakken · ${bladeren(k).length} bladeren · <button type="button" class="tax-link" data-zoom="${id}">zoom in →</button></p>` : "") +
       (k.v?.length ? `<p><span class="meta">vereist</span> ${lijst(k.v)}</p>` : "") +
       (mm.length ? `<p><span class="meta">maakt mogelijk</span> ${lijst(mm)}</p>` : "");
