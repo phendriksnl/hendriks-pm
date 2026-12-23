@@ -54,14 +54,16 @@ Voor demo's en velddagen bouwde ik SkirmTAK ook zonder Flows voor 32-bit ARM (`a
 </figure>
 
 ## Ideeën op de roadmap
-Op [roadmap.skirmtak.com](https://roadmap.skirmtak.com) en [roadmap.pewpatrol.nl](https://roadmap.pewpatrol.nl) staan
-de grotere plannen uitgewerkt:
+Op [roadmap.skirmtak.com](https://roadmap.skirmtak.com) en de interactieve [ideeënboom](https://roadmap.skirmtak.com/tree/) staan
+de grotere plannen uitgewerkt (125 knopen in 12 takken, met keuzepunten en afhankelijkheden):
 - **Evenementmodus:** het veld draait één server, teams haken met hun eigen teamserver aan, met regels per koppeling,
   **kanten (rood/blauw)**, marshal-rol en scorebord.
 - **NABV als rootserver:** getrapte federatie met OIDC-lidmaatschap en inschrijf-API, zonder live GPS-tracks naar de bond.
+- **MeshCore Open TAK & meshtolk:** uitbreiding naar meerdere LoRa-meshes via zijproject [meshtolk](https://meshtolk.barfu.nl).
 - **Telefonie (SIP naast Mumble):** koppelen met `rustpbx` — SOS-belronde naar marshals, DECT-handsets, luidsprekers
   en oude veldtelefoons als doel.
 - **3D-veld (Gaussian splatting):** een drone-video omzetten in een vliegbaar 3D-model voor briefings (kandidaat: Brush).
+- **3D-geprinte behuizingen & bevestigingen (onderzoek):** vestbevestigingen, tasframes voor losse apparaten en eigen behuizingen.
 - **ZeroTier & Zenoh:** optionele netwerk- en sensorbus naast de bestaande koppelingen.
 
 ## Verwant in mijn homelab
