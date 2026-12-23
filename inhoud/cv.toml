@@ -105,12 +105,12 @@ items = ["Systeemarchitectuur & domeinmodellering", "Requirements-engineering (I
 
 [[vaardigheid]]
 domein = "embedded"
-items = ["Siemens PLC-programmering (onderwijs/basis)", "Embedded C (ARM Cortex-M / Silicon Labs, ST)", "LoRa, Bluetooth Low Energy, RF / Motorola FLEX (P2000)", "Raspberry Pi, LilyGO T-Echo, M5Stack CoreMP135, StamPLC", "Elektrotechniek & (elektro)technische schema's lezen", "Radiotechniek & digitale signaalverwerking (DSP)"]
+items = ["Siemens PLC-programmering (onderwijs/basis)", "Embedded C (ARM Cortex-M / Silicon Labs, ST)", "LoRa (Meshtastic, MeshCore, Reticulum, 868 MHz duty-cycle)", "Bluetooth Low Energy, RF / Motorola FLEX (P2000) & RTL-SDR / PMR446", "nRF52840 / SX1262 (Embassy), Raspberry Pi, LilyGO T-Echo, M5Stack CoreMP135, StamPLC", "Elektrotechniek & (elektro)technische schema's lezen", "Radiotechniek & digitale signaalverwerking (DSP)", "3D-printprototyping voor behuizingen & bevestigingen (oriëntatie)"]
 
 [[vaardigheid]]
 domein = "software"
 naam = "Software & Databases"
-items = ["Rust & WebAssembly", "egui / WebAssembly & native Linux framebuffer (/dev/fb0)", "TypeScript & JavaScript (Node.js, NestJS, Mithril)", "Java / JVM, .NET (C#), PHP (Laravel) & Python", "MariaDB, MySQL, SurrealDB & SQLite", "LaTeX (technische documentatie & publicaties)"]
+items = ["Rust (incl. no_std) & WebAssembly", "egui / WebAssembly & native Linux framebuffer (/dev/fb0)", "Interactieve datavisualisatie in pure SVG/JS (iTOL, Tree of Life, Sunburst, Treemap)", "TAK / Cursor on Target (CoT) & EdgeLink (Flows)", "TypeScript & JavaScript (Node.js, NestJS, Mithril)", "Java / JVM, .NET (C#), PHP (Laravel) & Python", "MariaDB, MySQL, SurrealDB & SQLite", "LaTeX (technische documentatie & publicaties)"]
 
 [nevenactiviteiten]
 vrijwilligerswerk = ["Reparateur bij Repaircafé Tussenmeer Osdorp", "Systeembeheerder bij RTV Amstelveen"]
@@ -176,7 +176,7 @@ titel = "End-to-end van fysiek RF-/embedded-signaal tot webplatform"
 domein = "embedded"
 vraagstuk = "Hardware, antennes, firmware, backend en interface worden vaak los gebouwd, waardoor storingen precies tussen de teams vallen."
 aanpak = "Ik pak de hele keten vast: van antenne-SWR en embedded C/BLE/LoRa op ARM-hardware tot veilige opslag, decodering en realtime weergave in de browser."
-projecten = ["p2000", "mysmartlock", "meshtastic", "makerslab-en-rf"]
+projecten = ["p2000", "mysmartlock", "meshtastic", "meshtolk", "makerslab-en-rf"]
 
 [[oplossing]]
 titel = "Langetermijn-architectuur die 10+ jaar beheersbaar blijft"
@@ -190,4 +190,4 @@ titel = "Mensen meenemen, tastbare demo's bouwen & kennis delen"
 domein = "onderwijs"
 vraagstuk = "Goede technische ideeën landen niet als ze alleen in dikke rapporten staan of niet aansluiten op de dagelijkse praktijk van teams en gebruikers."
 aanpak = "Kleine, werkende demo's die je meteen kunt aanklikken, heldere visualisaties, coaching vanuit mijn docentervaring en open initiatieven om techniek toegankelijk te maken."
-projecten = ["atak", "escalatieplanner", "makerslab-en-rf"]
+projecten = ["skirmtak", "projecten-taxonomie", "atak", "escalatieplanner", "makerslab-en-rf"]
