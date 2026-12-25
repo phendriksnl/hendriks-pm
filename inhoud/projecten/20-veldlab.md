@@ -19,7 +19,7 @@ veldleiding, teamgenoten en vrienden zonder alles meerdere keren bij te houden.
   velden in 3D, veldhardware, bouwstenen en de toekomst. Een schrijfwijzer legt vast wat er wel en niet in mag.
 - **De wiki:** uit dezelfde hoofdstukken, elke paragraaf een pagina, 66 begrippen die automatisch gelinkt worden,
   projectpagina's met terugverwijzingen en de hele ideeënboom, met zoeken over alles.
-- **De kennis- en ideeënboom:** één JSON-bron van 230 ideeën in zes domeinen, waarin de bomen van losse projecten
+- **De kennis- en ideeënboom:** één JSON-bron van 246 ideeën in zes domeinen, waarin de bomen van losse projecten
   samenkomen. Daaruit komen een uitklapbare boom, de wiki-pagina's en de taxonomie.
 - **Twee zones:** een besloten voorkant voor het veld (3D-scans, inmeetpagina's voor GPS op de telefoon,
   ATAK-datapakketten, het boek) en een intern overzicht met live status van alle sites.
