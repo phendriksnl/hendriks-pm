@@ -13,7 +13,7 @@ cargo zigbuild --release -p inzicht --target x86_64-unknown-linux-musl
 
 if ssh -o BatchMode=yes -o ConnectTimeout=3 root@10.10.20.137 true 2>/dev/null; then
   echo "== statische site uploaden (dienst-route)"
-  ~/p2000coremp135/scripts/dienst.sh upload patrick "$PWD/dist"
+  ~/projecten/homelab/scripts/dienst.sh upload patrick "$PWD/dist"
 
   echo "== inzicht-server uploaden"
   ssh root@10.10.20.137 'install -d -m 0755 /usr/local/bin'
