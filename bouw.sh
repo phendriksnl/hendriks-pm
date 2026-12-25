@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bouwt hendriks.pm in dist/: flex.wasm (Rust → WebAssembly) en daarna alle pagina's (bouw, Rust).
-# Uitrollen: ~/projecten/homelab/scripts/dienst.sh upload patrick dist
+# Uitrollen: ./rol-uit.sh (doelen uit deploy.env, zie deploy.env.example)
 set -euo pipefail
 cd "$(dirname "$0")"
 cargo test -q -p flex

@@ -112,7 +112,7 @@ struct App {
 }
 
 fn client_ip(headers: &HeaderMap) -> Option<IpAddr> {
-    // Aan de rand (Caddy op hetzner) gezet uit het echte remote-adres; niet door de bezoeker te spoofen.
+    // Aan de rand (Caddy op de cloud-edge) gezet uit het echte remote-adres; niet door de bezoeker te spoofen.
     if let Some(rand) = headers.get("x-bezoeker-ip").and_then(|v| v.to_str().ok()) {
         if let Ok(ip) = rand.trim().parse::<IpAddr>() {
             return Some(ip);

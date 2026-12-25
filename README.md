@@ -84,9 +84,10 @@ voor de inzicht-server; `wasm-opt` is optioneel.
 ./rol-uit.sh                                # site + inzicht-server bouwen en live zetten
 ```
 `rol-uit.sh` uploadt `dist/` en de musl-binary van `inzicht` via de dienst-route uit de (aparte) homelab-repo en
-werkt vanaf de desktop (directe SSH naar CT 137) of vanaf de werkplek (via Proxmox-host slachtedyk). Hosting: zie
-[docs/ontwerp.md](docs/ontwerp.md#hosting). Dashboard: https://hendriks.pm/inzicht/ (inloggegevens staan op de
-werkplek in `~/.config/homelab/geheimen.env`, niet in deze repo).
+gaat direct via SSH naar de container of, als die niet bereikbaar is, via de Proxmox-host. Doelen en paden komen
+uit de omgeving of uit `${XDG_CONFIG_HOME:-$HOME/.config}/hendriks-pm/deploy.env` (buiten de repo; voorbeeld:
+`deploy.env.example`). Hosting: zie [docs/ontwerp.md](docs/ontwerp.md#hosting). Dashboard:
+https://hendriks.pm/inzicht/ (inloggegevens staan buiten deze repo).
 
 Nieuwe blogpost: `inhoud/blog/JJJJ-MM-DD-slug.md` met een kop (`titel`, `datum`, `samenvatting`, `tags`, optioneel
 `scene` = raster|waterval|netwerk|golven|sterren), dan `./rol-uit.sh`.

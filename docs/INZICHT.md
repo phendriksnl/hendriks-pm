@@ -35,7 +35,7 @@ https://patrick.barfu.nl/inzicht/). Geen Google Analytics of andere externe part
 
 ## Techniek
 ```
-browser --(analyse.js POST)--> Caddy op CT 137 --(/api/analyse/*, /inzicht*)--> inzicht-server :8091
+browser --(analyse.js POST)--> Caddy in container --(/api/analyse/*, /inzicht*)--> inzicht-server :8091
                                    |                                                  |
                                    +--(overige paden)--> /var/www/patrick            +--> SQLite /var/lib/hendriks-pm/inzicht.sqlite
                                                                                        +--> DB-IP Lite (city + ASN, lokaal)
@@ -52,25 +52,24 @@ browser --(analyse.js POST)--> Caddy op CT 137 --(/api/analyse/*, /inzicht*)--> 
   `POST /api/analyse/uitloggen` (knop “Uitloggen” in het dashboard) verwijdert de sessie en het cookie.
   De data-API (`GET /api/analyse/dashboard`, `/bezoeker`, `/export.csv`) accepteert die sessiecookie en/of
   HTTP Basic Auth (handig voor `curl`/scripts). De gebruikersnaam en het wachtwoord komen uit
-  `/var/lib/secrets/hendriks-pm.env` op CT 137 (root, 0600). Zonder wachtwoord blijft het dashboard dicht.
+  `/var/lib/secrets/hendriks-pm.env` in de container (root, 0600). Zonder wachtwoord blijft het dashboard dicht.
 - De collector is openbaar maar begrensd: body max. 16 kB, origin/referer-controle, eenvoudige rate-limit
   (240 verzoeken/min per IP; inloggen 15 pogingen/min per IP) en padvalidatie.
-- Caddy op de hetzner-edge zet `X-Bezoeker-IP` uit het echte remote-adres (in `deploy/caddy/sites/60-patrick.caddy`
-  in de homelab-repo); de Caddy in CT 137 geeft die header door aan de inzicht-server. Zo weet de collector het
+- Caddy op de cloud-edge zet `X-Bezoeker-IP` uit het echte remote-adres (site-config in de aparte
+  homelab-repo); de Caddy in de container geeft die header door aan de inzicht-server. Zo weet de collector het
   echte bezoekersadres ondanks de proxy-keten.
-- NixOS-configuratie: `nix/services/patrick.nix` in de homelab-repo (CT 137, service `patrick`), inclusief
+- NixOS-configuratie: in de aparte homelab-repo (NixOS-container, service `patrick`), inclusief
   DB-IP-pakketten en systemd-unit `hendriks-inzicht`.
 - Uitrollen: `./rol-uit.sh` in deze repo (bouwt site + binary, uploadt beide en herstart de dienst).
 
 ## Inloggegevens en beheer
 - Dashboard: https://hendriks.pm/inzicht/ — log in op de pagina zelf (gebruiker `patrick` + wachtwoord).
   Inloggen met `curl -u` (Basic Auth) blijft ook werken voor scripts.
-- Gebruiker en wachtwoord staan op de werkplek in `~/.config/homelab/geheimen.env` onder
-  `HENDRIKS_INZICHT_GEBRUIKER` en `HENDRIKS_INZICHT_WACHTWOORD` (en zijn met dezelfde waarden gezet in
-  `/var/lib/secrets/hendriks-pm.env` op CT 137). Wachtwoord wijzigen: pas beide bestanden aan en herstart
-  `hendriks-inzicht` op CT 137. Bestaande sessies blijven tot 30 dagen geldig; verwijder desnoods
+- Gebruiker en wachtwoord staan in `/var/lib/secrets/hendriks-pm.env` in de container en daarnaast in een lokaal,
+  niet-getrackt bestand bij de beheerder (nooit in deze repo). Wachtwoord wijzigen: pas beide aan en herstart
+  `hendriks-inzicht` in de container. Bestaande sessies blijven tot 30 dagen geldig; verwijder desnoods
   `beheer_sessies` uit de SQLite-database om iedereen uit te loggen.
-- Database: `/var/lib/hendriks-pm/inzicht.sqlite` op CT 137 (blijft bij de container; back-up loopt mee met de
+- Database: `/var/lib/hendriks-pm/inzicht.sqlite` in de container (blijft bij de container; back-up loopt mee met de
   Proxmox-back-up). Handmatig leegmaken: stop de dienst, verwijder het `.sqlite`-bestand en start opnieuw.
 
 ## Lokaal draaien (ontwikkeling)

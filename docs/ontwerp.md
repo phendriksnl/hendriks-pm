@@ -29,7 +29,7 @@ WASM, (C) Leptos met SSR-server. Gekozen: **A**, uitgebreid met een effectlaag z
 ## Techniek
 - `bouw/`: Rust-programma; leest `inhoud/` (TOML + Markdown met TOML-frontmatter tussen `+++`), schrijft `dist/`.
   Formules (`$...$`) worden tijdens het bouwen MathML (geen KaTeX in de browser nodig).
-- `flex/`: Rust → `wasm32-unknown-unknown` zonder wasm-bindgen (zelfde patroon als ~/lavalamp/herken).
+- `flex/`: Rust → `wasm32-unknown-unknown` zonder wasm-bindgen (zelfde patroon als een ander eigen project).
 - `web/`: CSS en kleine ES-modules (effecten, showcase, inspector, tijdlijnfilter, lab, statistiek).
 - `inzicht/`: Rust-server (axum + rusqlite) voor de eerste-partij statistiek; SQLite in `/var/lib/hendriks-pm`,
   GeoIP lokaal uit DB-IP Lite. Zie [INZICHT.md](INZICHT.md).
