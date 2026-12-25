@@ -2,6 +2,8 @@
 titel = "Over deze site: gewone HTML onder, shaders erboven"
 datum = "2026-12-08"
 samenvatting = "Hoe hendriks.pm in elkaar zit: een eigen Rust-generator voor indexeerbare HTML, een WebGL2-effectlaag en een FLEX-ontvanger in WebAssembly."
+afbeelding = "blog-site.webp"
+alt = "De homepage van hendriks.pm met het WebGL2-rasterlandschap achter de tekst"
 tags = ["Rust", "WebAssembly", "WebGL2", "Architectuur"]
 scene = "netwerk"
 +++
@@ -32,6 +34,11 @@ Het werd de derde, met een extra laag erbovenop.
    <kbd>I</kbd> opent een inspector die laat zien hoe de pagina is opgebouwd: build-info, bundelgroottes,
    de GPU en wat een zoekmachine leest.
 
+<figure class="foto breed">
+<img src="/img/inspector.webp" alt="De System Inspector opengeklapt over de homepage, met build-info, bundelgroottes, GPU en fps" width="1280" height="800" loading="lazy">
+<figcaption>De System Inspector (toets <kbd>I</kbd>) over de homepage: commit en bouwtijd, wat er geladen wordt en hoe snel de GPU tekent.</figcaption>
+</figure>
+
 Belangrijk detail: er staat geen verborgen tekst "voor Google" onder de effecten. Wat een zoekmachine leest
 is precies wat een bezoeker ziet. Dat is niet alleen netjes, het voorkomt ook dat de site als misleidend wordt
 gezien.
@@ -47,6 +54,11 @@ Een mooie eigenschap van BCH(31,21) met een extra pariteitsbit: twee fouten per 
 herkennen. De interleaving over acht woorden maakt daar een burst van zestien bits van die nog steeds
 volledig te repareren is. In de proef zie je de omslag scherp: onder ongeveer 2 dB signaal-ruisverhouding
 lukt de synchronisatie niet meer, vanaf 4 dB komt elk bericht foutloos door.
+
+<figure class="foto breed">
+<img src="/img/lab-flex.webp" alt="Het FLEX-lab: invoer voor een bericht, een schuif voor ruis, de waterval met twee tonen en de zachte bits van de ontvanger" width="1280" height="800" loading="lazy">
+<figcaption>Het FLEX-lab: boven de waterval met de 0- en 1-toon, rechts de zachte bits, onder het ontvangen bericht.</figcaption>
+</figure>
 
 ## Hosting
 De site is een map statische bestanden in een NixOS-container op mijn eigen Proxmox-cluster, met Caddy

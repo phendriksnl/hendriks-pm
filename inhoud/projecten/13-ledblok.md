@@ -2,6 +2,8 @@
 titel = "ledblok: 32×32 BLE-pixeldisplay als realtime rack- en P2000-scherm"
 kort = "Eigen Rust-driver voor een 32×32 iPixel BLE-display op een M5Stack CoreMP135: live serverstatus, UPS-accu/vermogen, P2000-lichtkrant en Home Assistant-bediening."
 status = "Actief, in productie"
+afbeelding = "ledblok.webp"
+alt = "Weergave van het 32×32 statusbeeld: klok, datum, zes serverblokjes (één rood) en het accupercentage en vermogen van de UPS"
 url = "https://github.com/phendriksnl/ledblok"
 rol = "Reverse-engineering BLE-protocol & bouw (Rust)"
 stack = ["Rust", "Bluetooth LE (GATT)", "zbus / BlueZ", "MQTT Discovery", "M5Stack CoreMP135", "musl (armv7)"]

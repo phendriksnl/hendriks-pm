@@ -147,6 +147,15 @@ struct ProjectKop {
     scene: String,
 }
 
+fn post_alt(k: &PostKop) -> String {
+    k.alt.clone().unwrap_or_else(|| format!("Illustratie bij {}", k.titel))
+}
+
+/// `,"image":"…"` voor JSON-LD als er een (niet-SVG) afbeelding is.
+fn beeld_ld(c: &Ctx, a: Option<&str>) -> String {
+    a.filter(|b| !b.ends_with(".svg")).map(|b| format!(r#","image":"{}/img/{}""#, c.site.url, b)).unwrap_or_default()
+}
+
 fn alt_tekst(k: &ProjectKop) -> String {
     k.alt.clone().unwrap_or_else(|| format!("Schermafbeelding van {}", k.titel))
 }
@@ -166,6 +175,10 @@ struct PostKop {
     tags: Vec<String>,
     #[serde(default = "sterren")]
     scene: String,
+    /// Kopbeeld in web/img/ (16:9), ook gebruikt als og:image.
+    afbeelding: Option<String>,
+    /// Alt-tekst voor het kopbeeld; standaard "Illustratie bij <titel>".
+    alt: Option<String>,
 }
 fn sterren() -> String {
     "sterren".into()
@@ -390,6 +403,8 @@ struct Meta<'a> {
     soort: &'a str, // og:type
     jsonld: Vec<String>,
     extra_js: &'a [&'a str],
+    /// Eigen og:image (bestandsnaam in /img/); SVG valt terug op og.png omdat voorbeelden dat niet tonen.
+    beeld: Option<&'a str>,
 }
 
 const NAV: [(&str, &str); 5] =
@@ -421,7 +436,7 @@ fn pagina(c: &Ctx, m: &Meta, inhoud: &str) -> String {
 <meta property="og:title" content="{titel}">
 <meta property="og:description" content="{beschrijving}">
 <meta property="og:url" content="{canoniek}">
-<meta property="og:image" content="{url}/img/og.png">
+<meta property="og:image" content="{url}/img/{og}">
 <meta property="og:locale" content="nl_NL">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07090c">
@@ -462,6 +477,7 @@ fn pagina(c: &Ctx, m: &Meta, inhoud: &str) -> String {
         naam = esc(&s.naam),
         url = s.url,
         soort = m.soort,
+        og = m.beeld.filter(|b| !b.ends_with(".svg")).unwrap_or("og.png"),
         css = c.asset("css/site.css"),
         app = c.asset("js/app.js"),
         analyse = c.asset("js/analyse.js"),
@@ -547,7 +563,14 @@ fn postlijst(posts: &[Post], max: usize) -> String {
     for p in posts.iter().take(max) {
         let _ = write!(
             o,
-            r#"<li><article><p class="meta"><time datetime="{d}">{dl}</time> · {lt} min lezen</p><h3><a href="/blog/{slug}/">{t}</a></h3><p>{s}</p></article></li>"#,
+            r#"<li><article{klasse}><div><p class="meta"><time datetime="{d}">{dl}</time> · {lt} min lezen</p><h3><a href="/blog/{slug}/">{t}</a></h3><p>{s}</p></div>{beeld}</article></li>"#,
+            klasse = if p.kop.afbeelding.is_some() { " class=\"met-beeld\"" } else { "" },
+            beeld = p
+                .kop
+                .afbeelding
+                .as_ref()
+                .map(|a| format!("<a class=\"post-beeld\" href=\"/blog/{}/\" tabindex=\"-1\" aria-hidden=\"true\"><img src=\"/img/{a}\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"180\"></a>", p.slug))
+                .unwrap_or_default(),
             d = p.kop.datum,
             dl = datum_lang(&p.kop.datum),
             lt = p.leestijd,
@@ -775,6 +798,7 @@ fn home(c: &Ctx, cv: &Cv, projecten: &[Project], posts: &[Post]) -> String {
                 s.url
             )],
             extra_js: &[],
+            beeld: None,
         },
         &inhoud,
     )
@@ -1066,6 +1090,7 @@ fn cv_pagina(c: &Ctx, cv: &Cv, projecten: &[Project]) -> String {
             soort: "profile",
             jsonld: vec![],
             extra_js: &["js/cv.js"],
+            beeld: None,
         },
         &inhoud,
     )
@@ -1086,6 +1111,7 @@ fn projecten_index(c: &Ctx, projecten: &[Project]) -> String {
             soort: "website",
             jsonld: vec![],
             extra_js: &[],
+            beeld: None,
         },
         &inhoud,
     )
@@ -1142,13 +1168,15 @@ fn project_pagina(c: &Ctx, p: &Project) -> String {
             scene: &k.scene,
             soort: "article",
             jsonld: vec![format!(
-                r#"{{"@context":"https://schema.org","@type":"CreativeWork","name":{},"description":{},"author":{{"@id":"{}/#patrick"}},"keywords":{}}}"#,
+                r#"{{"@context":"https://schema.org","@type":"CreativeWork","name":{},"description":{},"author":{{"@id":"{}/#patrick"}},"keywords":{}{}}}"#,
                 json(&k.titel),
                 json(&k.kort),
                 c.site.url,
-                json_lijst(&k.stack)
+                json_lijst(&k.stack),
+                beeld_ld(c, k.afbeelding.as_deref())
             )],
             extra_js: &[],
+            beeld: k.afbeelding.as_deref(),
         },
         &inhoud,
     )
@@ -1203,6 +1231,7 @@ fn publicaties(c: &Ctx, cv: &Cv) -> String {
                 p.doi
             )],
             extra_js: &[],
+            beeld: None,
         },
         &inhoud,
     )
@@ -1223,6 +1252,7 @@ fn blog_index(c: &Ctx, posts: &[Post]) -> String {
             soort: "website",
             jsonld: vec![],
             extra_js: &[],
+            beeld: None,
         },
         &inhoud,
     )
@@ -1237,8 +1267,15 @@ fn post_pagina(c: &Ctx, p: &Post) -> String {
   <p class="lead">{sam}</p>
   {tags}
 </header>
+{beeld}
 <div class="paneel proza">{html}</div>
 </article>"#,
+        beeld = p
+            .kop
+            .afbeelding
+            .as_ref()
+            .map(|a| format!("<figure class=\"voorbeeld\"><img src=\"/img/{a}\" alt=\"{}\" width=\"1280\" height=\"720\"></figure>", esc(&post_alt(&p.kop))))
+            .unwrap_or_default(),
         scene = p.kop.scene,
         d = p.kop.datum,
         dl = datum_lang(&p.kop.datum),
@@ -1257,14 +1294,16 @@ fn post_pagina(c: &Ctx, p: &Post) -> String {
             scene: &p.kop.scene,
             soort: "article",
             jsonld: vec![format!(
-                r#"{{"@context":"https://schema.org","@type":"BlogPosting","headline":{},"description":{},"datePublished":"{}","inLanguage":"nl","author":{{"@id":"{}/#patrick"}},"keywords":{}}}"#,
+                r#"{{"@context":"https://schema.org","@type":"BlogPosting","headline":{},"description":{},"datePublished":"{}","inLanguage":"nl","author":{{"@id":"{}/#patrick"}},"keywords":{}{}}}"#,
                 json(&p.kop.titel),
                 json(&p.kop.samenvatting),
                 p.kop.datum,
                 c.site.url,
-                json_lijst(&p.kop.tags)
+                json_lijst(&p.kop.tags),
+                beeld_ld(c, p.kop.afbeelding.as_deref())
             )],
             extra_js: &[],
+            beeld: p.kop.afbeelding.as_deref(),
         },
         &inhoud,
     )
@@ -1288,6 +1327,7 @@ fn lab_index(c: &Ctx) -> String {
             soort: "website",
             jsonld: vec![],
             extra_js: &[],
+            beeld: None,
         },
         inhoud,
     )
@@ -1338,6 +1378,7 @@ fn lab_flex(c: &Ctx) -> String {
             soort: "article",
             jsonld: vec![],
             extra_js: &["js/lab-flex.js"],
+            beeld: None,
         },
         &markdown_wiskunde(inhoud),
     )
@@ -1382,6 +1423,7 @@ fn lab_ik(c: &Ctx) -> String {
             soort: "article",
             jsonld: vec![],
             extra_js: &["js/lab-ik.js"],
+            beeld: None,
         },
         &inhoud,
     )
@@ -1451,6 +1493,7 @@ fn lab_robotica(c: &Ctx) -> String {
             soort: "article",
             jsonld: vec![],
             extra_js: &["js/lab-slam.js", "js/lab-radar.js", "js/lab-wolk.js"],
+            beeld: None,
         },
         &inhoud,
     )
@@ -1499,6 +1542,7 @@ fn lab_taxonomie(c: &Ctx) -> String {
             soort: "article",
             jsonld: vec![],
             extra_js: &["js/lab-taxonomie.js"],
+            beeld: None,
         },
         &inhoud,
     )
@@ -1554,6 +1598,7 @@ fn lab_veld(c: &Ctx) -> String {
             soort: "article",
             jsonld: vec![],
             extra_js: &["js/lab-veld.js"],
+            beeld: None,
         },
         &inhoud,
     )
@@ -1583,6 +1628,7 @@ fn niet_gevonden(c: &Ctx) -> String {
             soort: "website",
             jsonld: vec![],
             extra_js: &[],
+            beeld: None,
         },
         r#"<section class="blok" data-scene="sterren"><div class="paneel"><h1>404: geen signaal</h1><p class="lead">Op deze frequentie zendt niemand uit.</p><p class="cta"><a class="knop primair" href="/">Naar de start</a> <a class="knop" href="/cv/">Cv</a></p></div></section>"#,
     )

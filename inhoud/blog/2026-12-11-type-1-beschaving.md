@@ -2,6 +2,8 @@
 titel = "Wat mij drijft: op weg naar een type 1-beschaving"
 datum = "2026-12-11"
 samenvatting = "Een persoonlijk verhaal. Ik ben een techno-utopist en hoop nog mee te maken dat de mensheid een type 1-beschaving wordt. Dat bepaalt ook wat voor werk mij enthousiast maakt."
+afbeelding = "sidera.webp"
+alt = "Sidera, mijn astronomie-atlas: de baan van komeet Halley rond de zon met de perkenwet van Kepler"
 tags = ["Visie", "AI", "Energie", "Ruimtevaart", "Persoonlijk"]
 scene = "sterren"
 +++

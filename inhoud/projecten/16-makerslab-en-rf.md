@@ -2,6 +2,8 @@
 titel = "Makerslab Sneek & RF-meetwerk (NanoVNA-H4)"
 kort = "Initiatief voor een open werkplaats in Sneek waar iedereen kan maken en repareren, gecombineerd met praktisch antenne- en RF-meetwerk met de NanoVNA-H4."
 status = "Actief, initiatief & hobby-R&D"
+afbeelding = "makerslab-werkbank.webp"
+alt = "Werkbank: een labvoeding met kleurenscherm meet een accupakket dat met meetsnoeren op een blauwe siliconen mat ligt"
 rol = "Initiatiefnemer & hardware/RF-enthousiast"
 stack = ["RF / Antennetechniek", "NanoVNA-H4 (STM32F303 / Si5351)", "DipStick firmware", "Open werkplaats", "Elektrotechniek"]
 domeinen = ["embedded", "onderwijs"]

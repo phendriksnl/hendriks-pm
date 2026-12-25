@@ -2,6 +2,8 @@
 titel = "vertoon: narrowcasting in Rust"
 kort = "Eigen narrowcasting-platform: een editor in de browser, een server en spelers voor schermen en framebuffers."
 status = "In ontwikkeling"
+afbeelding = "vertoon.webp"
+alt = "Een vertoon-speler toont een pagina met begroeting, uitleg, temperatuur en een rode nieuwsbalk onderin"
 stack = ["Rust", "actix-web", "egui", "WebAssembly", "tiny-skia", "ffmpeg"]
 domeinen = ["architectuur", "software"]
 scene = "raster"

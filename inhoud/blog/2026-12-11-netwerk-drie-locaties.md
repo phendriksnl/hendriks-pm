@@ -2,6 +2,8 @@
 titel = "Mijn netwerk: drie locaties, één overlay"
 datum = "2026-12-11"
 samenvatting = "Hoe thuis, een tweede locatie en een cloudserver samen één netwerk vormen: ZeroTier met beheerde routes, split-DNS, één Caddy-voordeur met single sign-on en back-ups die kruiselings gaan."
+afbeelding = "rack-netwerk.webp"
+alt = "Het 10-inch rack bij avond: bovenop de 5G-router voor failover, binnenin de verlichte schermpjes van de controllers"
 tags = ["Netwerk", "ZeroTier", "Proxmox", "NixOS", "Architectuur"]
 scene = "netwerk"
 +++

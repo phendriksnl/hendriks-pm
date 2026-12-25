@@ -2,6 +2,8 @@
 titel = "Van losse containers naar één Rust-binary: SkirmTAK"
 datum = "2026-12-22"
 samenvatting = "Hoe mijn airsoft-TAK-opzet met OpenTAKServer en RabbitMQ uitgroeide tot SkirmTAK: één statische Rust-binary met eigen webapp, Flows, API-explorer en een 320×240 touchscreen-menu op de CoreMP135."
+afbeelding = "skirmtak-overzicht.webp"
+alt = "Live Overzicht-dashboard van SkirmTAK met teambadges, noodmelding, mesh-teller, PMR446-kanaal en chat"
 tags = ["Rust", "ATAK", "SkirmTAK", "Airsoft", "ARMv7", "Open Source"]
 scene = "netwerk"
 +++

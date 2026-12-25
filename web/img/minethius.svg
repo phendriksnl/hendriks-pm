@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Schema van minethius: meetwaarden uit /sys, shell-commando's en logbestanden gaan via één binary met config.toml naar Prometheus en naar de Zenoh-bus">
+<defs>
+<marker id="p" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4fd6c8"/></marker>
+<marker id="pa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ffb547"/></marker>
+<pattern id="r" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#141b24" stroke-width="1"/></pattern>
+</defs>
+<rect width="1280" height="720" fill="#07090c"/>
+<rect width="1280" height="720" fill="url(#r)"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="#d9e0e8">
+<text x="64" y="84" font-size="34" font-weight="700" fill="#fff">minethius</text>
+<text x="64" y="118" font-size="19" fill="#93a1b0">elke meetwaarde tegelijk op Prometheus én Eclipse Zenoh</text>
+
+<g font-size="20">
+<rect x="64" y="210" width="290" height="80" rx="10" fill="#0e141b" stroke="#2a3644"/>
+<text x="88" y="246">/sys/class/thermal</text><text x="88" y="274" font-size="16" fill="#93a1b0">temperatuur, sensoren</text>
+<rect x="64" y="320" width="290" height="80" rx="10" fill="#0e141b" stroke="#2a3644"/>
+<text x="88" y="356">shell-commando</text><text x="88" y="384" font-size="16" fill="#93a1b0">uitvoer van een script</text>
+<rect x="64" y="430" width="290" height="80" rx="10" fill="#0e141b" stroke="#2a3644"/>
+<text x="88" y="466">logbestand</text><text x="88" y="494" font-size="16" fill="#93a1b0">regel → event</text>
+</g>
+<g stroke="#4fd6c8" stroke-width="2" fill="none"><path d="M354 250L468 326" marker-end="url(#p)"/><path d="M354 360H468" marker-end="url(#p)"/><path d="M354 470L468 394" marker-end="url(#p)"/></g>
+
+<rect x="478" y="236" width="330" height="248" rx="14" fill="rgba(79,214,200,.07)" stroke="#4fd6c8" stroke-width="2"/>
+<text x="506" y="284" font-size="28" font-weight="700" fill="#fff">minethius</text>
+<text x="506" y="318" font-size="17" fill="#93a1b0">één statische Rust-binary</text>
+<rect x="506" y="340" width="274" height="104" rx="8" fill="#0b1016" stroke="#2a3644"/>
+<text x="524" y="370" font-size="16" fill="#ffb547">config.toml</text>
+<text x="524" y="396" font-size="15" fill="#93a1b0">[[meting]] naam, bron,</text>
+<text x="524" y="420" font-size="15" fill="#93a1b0">modus, interval</text>
+<text x="506" y="470" font-size="14" fill="#93a1b0">musl · x86_64 · aarch64 · armv7</text>
+
+<path d="M808 300C880 300 880 226 948 226" stroke="#ffb547" stroke-width="2" fill="none" marker-end="url(#pa)"/>
+<path d="M808 420C880 420 880 470 948 470" stroke="#4fd6c8" stroke-width="2" fill="none" marker-end="url(#p)"/>
+
+<rect x="956" y="170" width="264" height="112" rx="12" fill="rgba(255,181,71,.07)" stroke="#ffb547" stroke-width="2"/>
+<text x="980" y="210" font-size="22" font-weight="700" fill="#fff">Prometheus</text>
+<text x="980" y="240" font-size="16" fill="#93a1b0">GET /metrics</text>
+<text x="980" y="264" font-size="16" fill="#93a1b0">poort 9110 (scrape)</text>
+
+<rect x="956" y="350" width="264" height="232" rx="12" fill="rgba(79,214,200,.07)" stroke="#4fd6c8" stroke-width="2"/>
+<text x="980" y="390" font-size="22" font-weight="700" fill="#fff">Zenoh-bus</text>
+<g font-size="16" fill="#d9e0e8">
+<text x="980" y="424">▸ push / onchange</text>
+<text x="980" y="452">▸ pull (queryable)</text>
+<text x="980" y="480">▸ sub → commando</text>
+<text x="980" y="508">▸ pub → sub → pub</text>
+</g>
+<text x="980" y="550" font-size="14" fill="#93a1b0">peer-to-peer, zonder router</text>
+
+<text x="64" y="652" font-size="16" fill="#93a1b0">Configureren in plaats van programmeren: bestaande dashboards blijven werken, en de bus kan erop reageren.</text>
+</g>
+</svg>

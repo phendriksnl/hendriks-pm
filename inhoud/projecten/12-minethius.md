@@ -2,6 +2,8 @@
 titel = "minethius: alles zo simpel mogelijk op Prometheus én Eclipse Zenoh"
 kort = "Eén kleine statische Rust-binary + een paar regels config.toml waarmee elke meetwaarde, /sys-sensor of log zowel op Prometheus (/metrics) als op een Zenoh-bus komt."
 status = "Actief, in productie"
+afbeelding = "minethius.svg"
+alt = "Schema: meetwaarden uit /sys, shell-commando's en logbestanden gaan via één minethius-binary met config.toml naar Prometheus (/metrics) en naar de Zenoh-bus"
 rol = "Ontwerp, architectuur en bouw (Rust / Nix)"
 stack = ["Rust", "Eclipse Zenoh", "Prometheus", "TOML", "Nix", "musl (x86_64 / aarch64 / armv7)"]
 domeinen = ["architectuur", "infra", "embedded"]

@@ -2,6 +2,8 @@
 titel = "Interactieve projecten-taxonomie & kennisbank"
 kort = "Zelfgebouwde taxonomie-visualizer (iTOL, Tree of Life, Sunburst, Treemap) zonder externe dependencies voor 40 onderling gekoppelde projecten en kennisbomen."
 status = "Live (publiek & privé)"
+afbeelding = "projecten-taxonomie.webp"
+alt = "Circulaire iTOL-weergave van alle projecten, met gekleurde categoriebanden en bogen tussen gekoppelde projecten"
 rol = "Ontwerp, datamodel en visualisatie"
 stack = ["Python", "SVG / JS", "HTML / CSS", "Flask", "SilverBullet", "Nix"]
 domeinen = ["architectuur", "software"]

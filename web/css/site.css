@@ -126,6 +126,9 @@ main { position: relative; z-index: 1; }
 .posts li:first-child { border-top: 0; }
 .posts h3 { margin: .2rem 0; }
 .posts p { margin: .2rem 0; }
+.posts .met-beeld { display: grid; grid-template-columns: 1fr 11rem; gap: 1.2rem; align-items: center; }
+.post-beeld img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; border: 1px solid var(--paneel-rand); }
+@media (max-width: 600px) { .posts .met-beeld { grid-template-columns: 1fr 6.5rem; gap: .8rem; } }
 .contact .groot { font-size: clamp(1.3rem, 4vw, 2rem); font-family: var(--mono); }
 
 /* cv */

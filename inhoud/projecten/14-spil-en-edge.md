@@ -2,6 +2,8 @@
 titel = "spil & Tactical Edge Deck: embedded SurrealDB en mobiele NixOS edge-gateway"
 kort = "Twee eigen Rust/NixOS-bouwstenen: een persoonlijke hub in één binary met embedded SurrealDB en replay-log, plus een modulaire NixOS edge-gateway op microSD met wisselbare profielen."
 status = "Actief, in ontwikkeling"
+afbeelding = "spil-edge.svg"
+alt = "Schema: spil als één Rust-binary met egui, embedded SurrealDB, replay-log en Zenoh-ingest, gekoppeld via Zenoh aan het Tactical Edge Deck met schakelbare NixOS-profielen"
 rol = "Architectuur, ontwerp en bouw"
 stack = ["Rust", "SurrealDB (SurrealKV)", "egui", "Eclipse Zenoh", "NixOS Flakes", "ZeroTier", "PipeWire / SDR"]
 domeinen = ["architectuur", "software", "infra"]

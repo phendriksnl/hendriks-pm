@@ -2,6 +2,8 @@
 titel = "Een AI-agent laten bouwen en uitrollen: waarom alles via Nix loopt"
 datum = "2026-12-11"
 samenvatting = "Ik laat een AI-agent (Claude Code) diensten bouwen en uitrollen op mijn Proxmox-cluster. Dat werkt omdat alles in een Nix-flake staat: één regel configuratie, één commando, en elke stap is na te lezen in git."
+afbeelding = "proxmox-installatie.webp"
+alt = "Een Proxmox VE-installatie op een mini-pc: het scherm met de schijfkeuze voor ZFS"
 tags = ["Nix", "NixOS", "Proxmox", "AI", "Infrastructure as Code"]
 scene = "raster"
 +++

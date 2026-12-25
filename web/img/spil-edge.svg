@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Schema: links spil, één Rust-binary met egui, embedded SurrealDB en een replay-log; rechts het Tactical Edge Deck, een NixOS-flake op microSD met schakelbare profielen; ertussen de Zenoh-bus">
+<defs>
+<marker id="p" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4fd6c8"/></marker>
+<pattern id="r" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#141b24" stroke-width="1"/></pattern>
+</defs>
+<rect width="1280" height="720" fill="#07090c"/>
+<rect width="1280" height="720" fill="url(#r)"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="#d9e0e8">
+<text x="64" y="84" font-size="34" font-weight="700" fill="#fff">spil &amp; Tactical Edge Deck</text>
+<text x="64" y="118" font-size="19" fill="#93a1b0">één deploy-eenheid, volledig reproduceerbaar</text>
+
+<rect x="64" y="170" width="500" height="440" rx="14" fill="rgba(255,181,71,.06)" stroke="#ffb547" stroke-width="2"/>
+<text x="92" y="214" font-size="26" font-weight="700" fill="#fff">spil</text>
+<text x="92" y="244" font-size="16" fill="#93a1b0">persoonlijke hub · één statische Rust-binary</text>
+<g font-size="18">
+<rect x="92" y="270" width="444" height="64" rx="8" fill="#0e141b" stroke="#2a3644"/>
+<text x="112" y="300">egui-interface</text><text x="112" y="322" font-size="14" fill="#93a1b0">mail · contacten · agenda · CRM · nieuws</text>
+<rect x="92" y="348" width="444" height="64" rx="8" fill="#0e141b" stroke="#2a3644"/>
+<text x="112" y="378">SurrealDB (SurrealKV), embedded</text><text x="112" y="400" font-size="14" fill="#93a1b0">geen aparte databaseserver</text>
+<rect x="92" y="426" width="444" height="64" rx="8" fill="#0e141b" stroke="#2a3644"/>
+<text x="112" y="456">change_log / seq</text><text x="112" y="478" font-size="14" fill="#93a1b0">ontdubbelen · revisies · replay</text>
+<rect x="92" y="504" width="444" height="64" rx="8" fill="#0e141b" stroke="#2a3644"/>
+<text x="112" y="534">Zenoh-ingest</text><text x="112" y="556" font-size="14" fill="#93a1b0">p2000/** · RSS en nieuwsbronnen</text>
+</g>
+
+<path d="M564 390H708" stroke="#4fd6c8" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#p)"/>
+<path d="M708 410H568" stroke="#4fd6c8" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#p)"/>
+<text x="586" y="378" font-size="16" fill="#4fd6c8">Zenoh</text>
+
+<rect x="716" y="170" width="500" height="440" rx="14" fill="rgba(79,214,200,.06)" stroke="#4fd6c8" stroke-width="2"/>
+<text x="744" y="214" font-size="26" font-weight="700" fill="#fff">Tactical Edge Deck</text>
+<text x="744" y="244" font-size="16" fill="#93a1b0">NixOS-flake op microSD · x86_64 → aarch64</text>
+<text x="744" y="284" font-size="16" fill="#ffb547">$ flipper-mode &lt;profiel&gt;</text>
+<g font-size="17">
+<rect x="744" y="304" width="210" height="58" rx="8" fill="#0e141b" stroke="#2a3644"/><text x="762" y="330">basis</text><text x="762" y="350" font-size="13" fill="#93a1b0">ZeroTier · zenohd</text>
+<rect x="976" y="304" width="210" height="58" rx="8" fill="#0e141b" stroke="#2a3644"/><text x="994" y="330">dev</text><text x="994" y="350" font-size="13" fill="#93a1b0">Rust · tmux · agents</text>
+<rect x="744" y="378" width="210" height="58" rx="8" fill="#0e141b" stroke="#2a3644"/><text x="762" y="404">airsoft</text><text x="762" y="424" font-size="13" fill="#93a1b0">PMR446 → Mumble</text>
+<rect x="976" y="378" width="210" height="58" rx="8" fill="#0e141b" stroke="#2a3644"/><text x="994" y="404">rf / nettool</text><text x="994" y="424" font-size="13" fill="#93a1b0">rtl_433 · Kismet</text>
+<rect x="744" y="452" width="210" height="58" rx="8" fill="#0e141b" stroke="#2a3644"/><text x="762" y="478">audio</text><text x="762" y="498" font-size="13" fill="#93a1b0">LDAC via Bluetooth</text>
+<rect x="976" y="452" width="210" height="58" rx="8" fill="#0e141b" stroke="#2a3644"/><text x="994" y="478">usb-boot</text><text x="994" y="498" font-size="13" fill="#93a1b0">reddingsschijf · NCM</text>
+</g>
+<text x="744" y="560" font-size="14" fill="#93a1b0">interne SSD blijft onaangeroerd</text>
+
+<text x="64" y="660" font-size="16" fill="#93a1b0">Zo min mogelijk bewegende delen: één binary, één flake, live te wisselen.</text>
+</g>
+</svg>

@@ -2,6 +2,8 @@
 titel = "Veldlab: één bron voor een wiki, een boek en een taxonomie"
 datum = "2026-12-23"
 samenvatting = "Een dozijn airsoftprojecten, honderden ideeën en meerdere AI-sessies die tegelijk werken: hoe ik er één monorepo van maakte waaruit een doorzoekbare wiki, een PDF-boek van 140 pagina's en een interactieve taxonomie worden gebouwd, met een lekcontrole die bewaakt wat gedeeld mag worden."
+afbeelding = "veldboek.webp"
+alt = "Drie pagina's uit Het Veldboek: de titelpagina, de inhoudsopgave en een pagina met een schermafbeelding"
 tags = ["Documentatie", "Pandoc", "LaTeX", "Datavisualisatie", "Airsoft", "SkirmTAK", "Monorepo"]
 scene = "sterren"
 +++
@@ -43,6 +45,11 @@ Het publieke deel staat in het lab: **[Taxonomie: een kennisboom als Tree of Lif
 en de boom zoomt in en waaiert opnieuw uit; zoek op *mesh* of *SOS* en zie meteen in welke hoeken dat speelt. De uitleg
 van de layout, met de formules, staat eronder. Voor al mijn projecten samen is er
 [een projecten-taxonomie](https://leeswerk.barfu.nl/taxonomie).
+
+<figure class="foto breed">
+<img src="/img/taxonomie-boom.webp" alt="Radiale kennisboom van de airsoftprojecten met gekleurde stippen per status en een zijpaneel over SkirmTAK" width="1280" height="720" loading="lazy">
+<figcaption>De kennisboom als cirkelvormige stamboom: elke stip een idee, de kleur is de status, rechts de uitleg bij de gekozen tak.</figcaption>
+</figure>
 
 ## Delen zonder lekken
 Een boek dat je deelt, mag geen interne adressen, containernummers, wachtwoorden of namen van anderen bevatten. Een

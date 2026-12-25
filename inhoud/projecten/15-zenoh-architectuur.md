@@ -2,6 +2,8 @@
 titel = "R&D: Zenoh-architectuur, declaratieve updates & autonome bouwstenen"
 kort = "Diepere architectuurverkenningen rond gedistribueerde besturing: zenoh-datafabric, ZenNix (staging/diff/rollback), veldsysteem (AMP RTOS + Linux), zenohunison en ptt-zenoh."
 status = "R&D / Ontwerp & verkenning"
+afbeelding = "zennix-generaties.webp"
+alt = "ZenNix-demo: het venster Generaties toont per commit een NixOS-generatie met de bijbehorende wijzigingen, zoals een nieuwe shell en SSH-sleutel"
 rol = "Systeemarchitectuur & R&D"
 stack = ["Eclipse Zenoh", "Rust", "ZeroTier", "NixOS", "NuttX RTOS (AMP)", "WebAssembly", "Modbus / CAN"]
 domeinen = ["architectuur", "embedded", "infra"]
