@@ -46,6 +46,15 @@ zonder account en zonder tracking. De naam komt van *valentie*: het aantal bindi
 - **Statisch:** geen database en geen server-logica. Het draait als een set bestanden in een NixOS-container achter
   Caddy en kan net zo goed op een schoolserver.
 
+## Een familie van atlassen
+Valentia was de eerste. De renderer is inmiddels een losse, gedeelde Rust-crate (`kern-gl`) met meshes,
+shaders, instancing, een globe, dynamische vectoren en deeltjes, en selectie en metingen. Daarop draaien ook
+[Inertia](/projecten/inertia/) (natuurkunde) en [Omnia](/projecten/omnia/) (encyclopedie). Ernaast staat
+[Logica](https://logica.barfu.nl) (informatica: poorten, opteller, geheugen, een schakelingenbouwer en algoritmen
+stap voor stap). Voor wiskunde (Axiomata), astronomie (Sidera), muziek en akoestiek (Sonoria), aardrijkskunde en
+geologie (Telluria) en biologie (Vitalia) bestaan starters in dezelfde opzet. Dat zijn nog eerste proeven: één
+interactief voorbeeld per vak, zoals de afgeleide van $x^2$ of Keplers derde wet, en nog niet online.
+
 Gebouwd in één lange sessie samen met een AI-agent: ik bepaalde de didactische opzet, de stack en de kwaliteitseisen;
 de agent schreef code en een eerste versie van de leerstof, die de compiler vervolgens controleerde. De feiten laat ik
 nog nalezen door een docent scheikunde.
